@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Công Nghệ 6 - Cuối HKI | THCS Ninh Hòa</title>
+  <style>
+    :root { --primary: #d97706; --primary-dark: #b45309; --secondary: #4f46e5; --success: #10b981; --danger: #ef4444; --text: #1f2937; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #d97706 0%, #ea580c 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; color: var(--text); }
+    .app { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; box-shadow: 0 18px 30px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; min-height: 88vh; }
+    .header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+    .header-title p { font-size: 0.75rem; opacity: 0.92; }
+    .home-link { color: #fff; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+    .screen { display: none; padding: 16px; flex: 1; flex-direction: column; justify-content: space-between; }
+    .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 14px 0; text-align: left; }
+    .input-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.82rem; color: #4b5563; }
+    .input-group input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .input-group input:focus { border-color: var(--primary); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(217,119,6,0.3); }
+    .btn-sub { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 12px; background: #f8fafc; color: #374151; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .stats { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+    .combo { background: #fef3c7; color: #b45309; padding: 2px 7px; border-radius: 12px; font-size: 0.78rem; }
+    .p-wrap { width: 100%; height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .p-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .round { display: inline-block; background: #fef3c7; color: var(--primary-dark); padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
+    .ctx { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; color: #1e3a8a; margin-bottom: 10px; display: none; line-height: 1.4; }
+    .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin-bottom: 14px; color: #111827; }
+    .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; color: var(--text); cursor: pointer; line-height: 1.35; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tf-btn { padding: 16px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+    .correct { background: #d1fae5 !important; border-color: var(--success) !important; color: #065f46 !important; font-weight: 700; }
+    .wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    .fb { padding: 11px; border-radius: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.4; display: none; }
+    .fb.show { display: block; }
+    .fb-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fb-no { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .next-btn { width: 100%; padding: 13px; background: var(--secondary); color: #fff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: none; margin-top: auto; }
+    .next-btn.show { display: block; }
+    .lb-box { margin-top: 12px; background: #f8fafc; border-radius: 14px; padding: 10px; border: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto; text-align: left; }
+    .lb-title { font-weight: 800; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { color: #6b7280; padding: 5px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <h1>⚙️ Công Nghệ 6 - Cuối HKI</h1>
+      <p>Trường THCS Ninh Hòa</p>
+    </div>
+    <a href="index.html" class="home-link">🏠 Trang chủ</a>
+  </div>
+
+  <!-- MÀN HÌNH CHÍNH -->
+  <div id="homeScreen" class="screen active">
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:2.8rem;">🏠</div>
+      <h2 style="font-size:1.2rem; margin-top:4px;">Đấu Trường Công Nghệ 6</h2>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:2px;">39 câu hỏi (15 Trắc nghiệm + 24 Đúng/Sai)</p>
+      <div class="input-row">
+        <div class="input-group"><label>Họ và tên:</label><input type="text" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="input-group"><label>Lớp:</label><input type="text" id="pClass" placeholder="6/1"></div>
+      </div>
+      <button class="btn-main" onclick="startGame()">🚀 BẮT ĐẦU THI ĐẤU</button>
+      <button class="btn-sub" onclick="viewTop()">🏆 Xem Bảng Vàng Top 10</button>
+      <div id="homeLb" class="lb-box" style="display:none;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.74rem; color:#9ca3af;">Tổ KHTN & Công nghệ - THCS Ninh Hòa</p>
+  </div>
+
+  <!-- MÀN HÌNH CHƠI -->
+  <div id="gameScreen" class="screen">
+    <div>
+      <div class="stats">
+        <div>🏆 <span id="sVal">0</span></div>
+        <div><span class="combo" id="cVal">🔥 x0</span></div>
+        <div>⏱️ <span id="tVal">00:00</span></div>
+        <div>📋 <span id="qVal">1/39</span></div>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pBar"></div></div>
+      <div class="round" id="rBadge">VÒNG 1</div>
+      <div class="ctx" id="ctxBox"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="nextQ()">Câu tiếp theo ➔</button>
+  </div>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <div id="resScreen" class="screen">
+    <div style="text-align:center; margin: auto 0;">
+      <h2 style="font-size:1.2rem;">🎉 Hoàn thành bài thi!</h2>
+      <p id="pSum" style="color:#6b7280; font-size:0.85rem; margin-top:2px;"></p>
+      <div style="background:linear-gradient(135deg,#d97706,#ea580c);color:#fff;padding:12px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-around;align-items:center;">
+        <div><div style="font-size:2rem;font-weight:800;" id="fScore">0</div><div style="font-size:0.7rem;">TỔNG ĐIỂM</div></div>
+        <div style="text-align:left;font-size:0.82rem;line-height:1.5;">
+          <div>✅ Đúng: <strong id="fCorrect">0</strong></div>
+          <div>⏱️ Thời gian: <strong id="fTime">00:00</strong></div>
+          <div>🎖️ <strong id="fRank">Tập sự</strong></div>
+        </div>
+      </div>
+      <div id="saveSt" style="font-size:0.8rem;color:#059669;font-weight:600;">⏳ Đang lưu điểm...</div>
+      <div class="lb-box"><div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 6</div><div id="resLb">Đang tải...</div></div>
+      <button class="btn-main" style="margin-top:12px;" onclick="goHome()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4vGt-pBXVIhfJx9Huq11bm5o8ihYecFLslF6rd-25yxqXMBIDxjeDef8Dq16GTusD/exec";
+  const SUBJECT_CODE = "CN6";
+
+  // DỮ LIỆU CÔNG NGHỆ 6 - CUỐI HKI (Đáp án đúng luôn ở vị trí đầu tiên trong mảng opts)
+  const RAW_MC = [
+    ["Dãy nào sau đây chỉ gồm các vật liệu xây dựng nhà ở?", ["Gỗ, gạch, thép, xi măng.", "Gạo, ngô, khoai.", "Thịt, cá, trứng.", "Muối, đường, dầu ăn."]],
+    ["Các bước chính để xây dựng một ngôi nhà gồm những bước nào?", ["Thiết kế, thi công thô và hoàn thiện.", "Làm móng, nấu ăn và hoàn thiện.", "Thiết kế, bảo quản và chế biến.", "Trang trí, giặt giũ và dọn dẹp."]],
+    ["Nhóm đặc điểm nào sau đây thuộc ngôi nhà thông minh?", ["Tiện ích, an ninh, an toàn; tiết kiệm năng lượng.", "Tiện ích, tiêu hao năng lượng; không có cảnh báo.", "An ninh, an toàn; không có điều khiển; tiêu hao năng lượng.", "Tiện ích, không có cảnh báo; không có điều khiển."]],
+    ["Khi phát hiện có khói, thiết bị trong nhà tự phát tín hiệu cảnh báo. Tính năng này thể hiện đặc điểm nào của ngôi nhà thông minh?", ["An ninh, an toàn.", "Tiết kiệm năng lượng.", "Tiện ích trong giải trí.", "Tiện ích trong điều khiển chiếu sáng."]],
+    ["Bảo quản thực phẩm có vai trò nào sau đây?", ["Kéo dài thời gian sử dụng mà vẫn đảm bảo chất lượng và chất dinh dưỡng.", "Tạo ra các món ăn đa dạng, hấp dẫn.", "Làm chín thực phẩm trong nước.", "Làm chín thực phẩm trong chất béo."]],
+    ["Chế biến thực phẩm là quá trình xử lí thực phẩm nhằm mục đích gì?", ["Tạo ra các món ăn đảm bảo chất dinh dưỡng, đa dạng và hấp dẫn.", "Chỉ kéo dài thời gian bảo quản.", "Chỉ làm bay hơi nước trong thực phẩm.", "Chỉ ngăn ngừa sự phát triển của vi khuẩn."]],
+    ["Phương pháp nào sau đây là phương pháp bảo quản thực phẩm?", ["Làm khô.", "Luộc.", "Rán.", "Nướng."]],
+    ["Phương pháp nào sau đây thuộc chế biến thực phẩm không sử dụng nhiệt?", ["Muối chua.", "Kho.", "Rán.", "Luộc."]],
+    ["Muối là chất được sử dụng phổ biến trong phương pháp bảo quản nào?", ["Ướp.", "Đông lạnh.", "Làm lạnh.", "Làm khô."]],
+    ["Quy trình thực hiện món salad hoa quả gồm những bước chính nào?", ["Sơ chế nguyên liệu, trộn, trình bày.", "Trộn, sơ chế nguyên liệu, trình bày.", "Trình bày, trộn, sơ chế nguyên liệu.", "Sơ chế nguyên liệu, trình bày, trộn."]],
+    ["Vì sao làm khô giúp bảo quản thực phẩm?", ["Vì làm bay hơi nước trong thực phẩm, ngăn chặn vi khuẩn làm hỏng thực phẩm.", "Vì làm thực phẩm chín trong chất béo.", "Vì làm tăng lượng nước trong thực phẩm.", "Vì làm thực phẩm chín trong nước."]],
+    ["Phát biểu nào phân biệt đúng làm lạnh và đông lạnh?", ["Làm lạnh ở 1°C đến 7°C, đông lạnh ở dưới 0°C.", "Cả hai đều bảo quản ở nhiệt độ dưới 0°C.", "Làm lạnh ở dưới 0°C, đông lạnh ở 1°C đến 7°C.", "Cả hai đều bảo quản ở nhiệt độ 1°C đến 7°C."]],
+    ["Vì sao phương pháp ướp được dùng để bảo quản thịt, cá?", ["Giúp diệt và ngăn ngừa vi khuẩn làm hỏng thực phẩm.", "Làm thực phẩm chín trong nước.", "Làm thực phẩm chín trong chất béo.", "Làm tăng nhiệt độ thực phẩm đến nhiệt độ sôi."]],
+    ["Nhận xét nào sau đây đúng về phương pháp kho?", ["Món ăn mềm, hương vị đậm đà; thời gian chế biến lâu.", "Món ăn giòn, ngậy; nhiều chất béo.", "Món ăn có vị chua do lên men vi sinh.", "Thực phẩm giữ nguyên màu sắc, mùi vị và chất dinh dưỡng."]],
+    ["Hạn chế nào cần lưu ý khi chế biến thực phẩm bằng phương pháp nướng?", ["Thực phẩm dễ bị cháy, gây biến chất.", "Một số vitamin bị hoà tan vào nước luộc.", "Thực phẩm không thể chín.", "Món ăn luôn chứa nhiều muối."]]
+  ];
+
+  const RAW_TF = [
+    ["Minh thường bỏ bữa sáng để đi học sớm. Khi tìm hiểu cách ăn uống khoa học:", "Chất tinh bột, chất đường là nguồn cung cấp năng lượng chủ yếu cho mọi hoạt động của cơ thể.", true, ""],
+    ["Minh thường bỏ bữa sáng để đi học sớm. Khi tìm hiểu cách ăn uống khoa học:", "Chất đạm là thành phần dinh dưỡng để cấu trúc cơ thể và giúp cơ thể phát triển tốt.", true, ""],
+    ["Minh thường bỏ bữa sáng để đi học sớm. Khi tìm hiểu cách ăn uống khoa học:", "Chất xơ hỗ trợ cho hệ tiêu hoá.", true, ""],
+    ["Minh thường bỏ bữa sáng để đi học sớm. Khi tìm hiểu cách ăn uống khoa học:", "Tôm và thịt bò thuộc nhóm thực phẩm giàu chất béo.", false, "Tôm và thịt bò thuộc nhóm thực phẩm giàu chất đạm."],
+    ["Minh thường bỏ bữa sáng để đi học sớm. Khi tìm hiểu cách ăn uống khoa học:", "Bơ và mỡ lợn thuộc nhóm thực phẩm giàu chất đạm.", false, "Bơ và mỡ lợn là những thực phẩm chính cung cấp chất béo."],
+    ["Minh thường bỏ bữa sáng để đi học sớm. Khi tìm hiểu cách ăn uống khoa học:", "Minh nên ăn đủ ba bữa chính và không bỏ bữa sáng.", true, ""],
+
+    ["Gia đình An có cá tươi cần bảo quản trong vài tuần:", "Làm lạnh và đông lạnh sử dụng nhiệt độ thấp để ngăn ngừa, làm chậm sự phát triển của vi khuẩn.", true, ""],
+    ["Gia đình An có cá tươi cần bảo quản trong vài tuần:", "Muối là chất được sử dụng phổ biến khi ướp thực phẩm.", true, ""],
+    ["Gia đình An có cá tươi cần bảo quản trong vài tuần:", "Làm khô và ướp là những phương pháp bảo quản thực phẩm phổ biến.", true, ""],
+    ["Gia đình An có cá tươi cần bảo quản trong vài tuần:", "Đông lạnh là bảo quản thực phẩm ở nhiệt độ từ 1°C đến 7°C.", false, "Đông lạnh là bảo quản ở nhiệt độ dưới 0°C; khoảng 1°C đến 7°C là nhiệt độ làm lạnh."],
+    ["Gia đình An có cá tươi cần bảo quản trong vài tuần:", "Làm khô giúp bảo quản thực phẩm bằng cách làm tăng lượng nước trong thực phẩm.", false, "Làm khô làm bay hơi nước có trong thực phẩm để ngăn chặn vi khuẩn làm hỏng thực phẩm."],
+    ["Gia đình An có cá tươi cần bảo quản trong vài tuần:", "Gia đình An nên lựa chọn đông lạnh để bảo quản số cá tươi trên.", true, ""],
+
+    ["Mai định dùng thớt vừa thái thịt sống, chưa rửa để thái trái cây; Nam chuẩn bị làm nộm rau muống tôm thịt:", "Nướng là làm chín thực phẩm bằng sức nóng trực tiếp của nguồn nhiệt.", true, ""],
+    ["Mai định dùng thớt vừa thái thịt sống, chưa rửa để thái trái cây; Nam chuẩn bị làm nộm rau muống tôm thịt:", "Rán là làm chín thực phẩm trong chất béo ở nhiệt độ cao.", true, ""],
+    ["Mai định dùng thớt vừa thái thịt sống, chưa rửa để thái trái cây; Nam chuẩn bị làm nộm rau muống tôm thịt:", "Muối chua là phương pháp làm thực phẩm lên men vi sinh trong thời gian cần thiết.", true, ""],
+    ["Mai định dùng thớt vừa thái thịt sống, chưa rửa để thái trái cây; Nam chuẩn bị làm nộm rau muống tôm thịt:", "Món ăn chế biến bằng phương pháp rán có độ giòn, độ ngậy nhưng ít chất béo.", false, "Hạn chế của phương pháp rán là món ăn chứa nhiều chất béo."],
+    ["Mai định dùng thớt vừa thái thịt sống, chưa rửa để thái trái cây; Nam chuẩn bị làm nộm rau muống tôm thịt:", "Cách sử dụng thớt theo dự định của Mai đảm bảo an toàn vệ sinh thực phẩm.", false, "Mai cần dùng thớt sạch, riêng biệt với thớt thái thịt sống để thái trái cây ăn trực tiếp."],
+    ["Mai định dùng thớt vừa thái thịt sống, chưa rửa để thái trái cây; Nam chuẩn bị làm nộm rau muống tôm thịt:", "Nam có thể dùng tôm và thịt sống để trộn nộm mà không cần luộc chín.", false, "Trong bước sơ chế món nộm rau muống tôm thịt, tôm và thịt bắt buộc phải luộc chín."],
+
+    ["Bình và Hoa cùng làm salad hoa quả:", "Bước 3 trong quy trình thực hiện món salad hoa quả là trình bày món ăn.", true, ""],
+    ["Bình và Hoa cùng làm salad hoa quả:", "Cần để riêng thực phẩm sống và thực phẩm chín trong bảo quản và chế biến.", true, ""],
+    ["Bình và Hoa cùng làm salad hoa quả:", "Sơ chế nguyên liệu là bước đầu tiên trong quy trình thực hiện món salad hoa quả.", true, ""],
+    ["Bình và Hoa cùng làm salad hoa quả:", "Món salad hoa quả đạt yêu cầu khi nguyên liệu bị nát và không còn mùi thơm trái cây.", false, "Yêu cầu: nguyên liệu không bị nát, màu sắc hài hoà, có mùi thơm trái cây."],
+    ["Bình và Hoa cùng làm salad hoa quả:", "Bình có thể dùng quả bị dập nát để làm salad nếu quả vẫn còn tươi.", false, "Rau, củ, quả phải còn tươi, nguyên vỏ, không dập nát, không mọc mầm."],
+    ["Bình và Hoa cùng làm salad hoa quả:", "Hoa không cần rửa tay sạch trước khi chế biến món salad hoa quả.", false, "Cần rửa tay sạch trước khi chế biến thực phẩm để đảm bảo an toàn vệ sinh."]
+  ];
+
+  let qs = [], idx = 0, score = 0, combo = 0, maxCombo = 0, okCnt = 0;
+  let sName = "", sClass = "", sec = 0, timer = null;
+
+  function shuffle(a) {
+    let r = [...a];
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+
+  function startGame() {
+    sName = document.getElementById('pName').value.trim();
+    sClass = document.getElementById('pClass').value.trim();
+    if (!sName || !sClass) { alert("Em hãy nhập đầy đủ Họ tên và Lớp nhé!"); return; }
+
+    const mc = shuffle(RAW_MC).map(x => ({ type: 'mc', q: x[0], ans: x[1][0], opts: shuffle(x[1]) }));
+    const tf = shuffle(RAW_TF).map(x => ({ type: 'tf', ctx: x[0], q: x[1], ans: x[2], exp: x[3] }));
+    qs = [...mc, ...tf];
+    idx = 0; score = 0; combo = 0; maxCombo = 0; okCnt = 0; sec = 0;
+
+    clearInterval(timer);
+    timer = setInterval(() => { sec++; document.getElementById('tVal').innerText = fmtTime(sec); }, 1000);
+
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = qs[idx];
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('qVal').innerText = `${idx+1}/${qs.length}`;
+    document.getElementById('pBar').style.width = `${((idx+1)/qs.length)*100}%`;
+    document.getElementById('fbBox').className = 'fb';
+    document.getElementById('nextBtn').className = 'next-btn';
+    document.getElementById('qText').innerText = q.q;
+    const box = document.getElementById('optBox');
+    box.innerHTML = '';
+
+    if (q.type === 'mc') {
+      document.getElementById('rBadge').innerText = 'PHẦN I: TRẮC NGHIỆM 4 LỰA CHỌN';
+      document.getElementById('ctxBox').style.display = 'none';
+      box.className = 'opts';
+      q.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn'; b.innerText = o;
+        b.onclick = () => checkMC(b, o, q.ans);
+        box.appendChild(b);
+      });
+    } else {
+      document.getElementById('rBadge').innerText = 'PHẦN II: ĐÚNG HAY SAI?';
+      const ctx = document.getElementById('ctxBox');
+      ctx.style.display = 'block'; ctx.innerText = '📌 ' + q.ctx;
+      box.className = 'tf-grid';
+      const bT = document.createElement('button'); bT.className = 'tf-btn'; bT.innerText = '👍 ĐÚNG';
+      bT.onclick = () => checkTF(bT, true, q.ans, q.exp);
+      const bF = document.createElement('button'); bF.className = 'tf-btn'; bF.innerText = '👎 SAI';
+      bF.onclick = () => checkTF(bF, false, q.ans, q.exp);
+      box.appendChild(bT); box.appendChild(bF);
+    }
+  }
+
+  function checkMC(btn, chosen, ans) {
+    document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b.innerText === ans) b.classList.add('correct'); });
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy nhớ đáp án màu xanh nhé.`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkTF(btn, chosen, ans, exp) {
+    const btns = document.querySelectorAll('.tf-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Tuyệt vời!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); btns[ans ? 0 : 1].classList.add('correct'); combo = 0;
+      fb.innerHTML = `❌ <strong>Sai mất rồi!</strong>${exp ? '<br>💡 ' + exp : ''}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('nextBtn').classList.add('show');
+  }
+
+  function nextQ() {
+    idx++;
+    if (idx < qs.length) renderQ(); else finishGame();
+  }
+
+  async function finishGame() {
+    clearInterval(timer);
+    const timeStr = fmtTime(sec);
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.add('active');
+    document.getElementById('pSum').innerText = `${sName} - Lớp ${sClass}`;
+    document.getElementById('fScore').innerText = score;
+    document.getElementById('fCorrect').innerText = `${okCnt}/${qs.length}`;
+    document.getElementById('fTime').innerText = timeStr;
+
+    let r = okCnt / qs.length;
+    let rank = r >= 0.9 ? "Tổng Công trình sư 👑" : r >= 0.75 ? "Kỹ sư Trưởng 🚀" : r >= 0.5 ? "Kỹ thuật viên ⚡" : "Kỹ sư Tập sự 🌱";
+    document.getElementById('fRank').innerText = rank;
+    document.getElementById('saveSt').innerText = "⏳ Đang lưu điểm lên Bảng vàng...";
+
+    try {
+      const p = new URLSearchParams({ action: "saveScore", subject: SUBJECT_CODE, name: sName, className: sClass, score: score, correct: `${okCnt}/${qs.length}`, maxCombo: maxCombo, time: timeStr, rank: rank });
+      const res = await fetch(`${SCRIPT_URL}?${p.toString()}`);
+      const list = await res.json();
+      document.getElementById('saveSt').innerText = "✅ Đã ghi nhận điểm thành công!";
+      renderLb(list, 'resLb');
+    } catch (e) {
+      document.getElementById('saveSt').innerText = "⚠️ Không thể lưu điểm (kiểm tra mạng hoặc Apps Script).";
+    }
+  }
+
+  function renderLb(list, id) {
+    const el = document.getElementById(id);
+    if (!list || !list.length) { el.innerHTML = "<p style='text-align:center;padding:8px;color:#6b7280;'>Chưa có lượt thi nào.</p>"; return; }
+    let h = `<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th></tr></thead><tbody>`;
+    list.forEach((it, i) => {
+      let m = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+      h += `<tr><td><b>${m}</b></td><td>${it.name}</td><td>${it.className}</td><td style="color:#d97706;font-weight:700;">${it.score}</td><td>${it.correct}</td></tr>`;
+    });
+    el.innerHTML = h + `</tbody></table>`;
+  }
+
+  async function viewTop() {
+    const box = document.getElementById('homeLb');
+    box.style.display = 'block';
+    box.innerHTML = `<div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 6</div><div id="hLbC" style="text-align:center;font-size:0.8rem;">⏳ Đang tải...</div>`;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard&subject=${SUBJECT_CODE}`);
+      renderLb(await res.json(), 'hLbC');
+    } catch (e) {
+      document.getElementById('hLbC').innerText = "⚠️ Lỗi tải bảng xếp hạng.";
+    }
+  }
+
+  function goHome() {
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('homeScreen').classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Cuối HKI | Tổ KHTN & Công Nghệ - THCS Ninh Hòa</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #1e3a8a 100%); min-height: 100vh; color: #1f2937; padding: 12px 10px 28px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 560px; }
+    .hero { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-radius: 22px; padding: 20px 16px; color: #fff; text-align: center; box-shadow: 0 12px 26px rgba(0,0,0,0.3); margin-bottom: 14px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+    .hero h1 { font-size: 1.3rem; font-weight: 900; text-transform: uppercase; line-height: 1.3; }
+    .hero p { font-size: 0.82rem; opacity: 0.92; margin-top: 4px; }
+    .teacher-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; padding: 10px; margin-top: 12px; cursor: pointer; font-size: 0.84rem; font-weight: 700; color: #fef3c7; }
+    .card { background: rgba(255,255,255,0.97); border-radius: 20px; padding: 16px 14px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+    .card-title { font-size: 1rem; font-weight: 800; color: #1e1b4b; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .btn { text-decoration: none; padding: 12px 10px; border-radius: 14px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; min-height: 78px; box-shadow: 0 4px 8px rgba(0,0,0,0.12); transition: transform 0.12s; }
+    .btn:active { transform: scale(0.97); }
+    .btn.disabled { background: #e2e8f0 !important; color: #64748b !important; box-shadow: none; pointer-events: none; }
+    .btn-name { font-size: 0.94rem; font-weight: 800; }
+    .btn-sub { font-size: 0.72rem; opacity: 0.92; margin-top: 4px; }
+    .c-cn { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .c-ly { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .c-hoa { background: linear-gradient(135deg, #ea580c, #f97316); }
+    .c-sinh { background: linear-gradient(135deg, #059669, #10b981); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; justify-content: center; align-items: center; z-index: 999; padding: 14px; }
+    .modal { background: #fff; width: 100%; max-width: 380px; border-radius: 20px; padding: 20px 18px; }
+    .modal h3 { text-align: center; font-size: 1.1rem; color: #1e1b4b; margin-bottom: 6px; }
+    .modal p { text-align: center; font-size: 0.8rem; color: #6b7280; margin-bottom: 14px; }
+    .modal input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 0.95rem; margin-bottom: 10px; outline: none; }
+    .modal input:focus { border-color: #4f46e5; }
+    .err { color: #dc2626; font-size: 0.8rem; font-weight: 600; text-align: center; margin-bottom: 10px; display: none; }
+    .m-btns { display: flex; gap: 8px; }
+    .m-btns button { flex: 1; padding: 11px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .footer { text-align: center; color: rgba(255,255,255,0.75); font-size: 0.76rem; line-height: 1.5; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">🏫 Trường THCS Ninh Hòa</div>
+    <h1>Đấu Trường Cuối Học Kỳ I<br>KHTN & Công Nghệ</h1>
+    <p>Năm học 2026 - 2027 • Luyện tập & Xếp hạng Top 10</p>
+    <div class="teacher-btn" onclick="openModal()">🔐 Dành cho Giáo viên: Xem Bảng Điểm Học Sinh</div>
+  </div>
+
+  <div id="portalContent"></div>
+
+  <div class="footer">
+    <strong>Tổ Khoa Học Tự Nhiên & Công Nghệ - Trường THCS Ninh Hòa</strong><br>
+    Phường Ninh Hòa, Tỉnh Khánh Hòa
+  </div>
+</div>
+
+<!-- MODAL GIÁO VIÊN -->
+<div id="tModal" class="modal-bg" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>🔐 Tra Cứu Bảng Điểm</h3>
+    <p>Nhập mật khẩu Giáo viên để mở Google Sheet tổng hợp 16 môn</p>
+    <input type="password" id="tPass" placeholder="Nhập mật khẩu...">
+    <div id="tErr" class="err">❌ Mật khẩu không đúng!</div>
+    <div class="m-btns">
+      <button style="background:#4f46e5;color:#fff;" onclick="checkPass()">Mở Bảng Điểm</button>
+      <button style="background:#f3f4f6;color:#374151;" onclick="closeModal()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ANH THỌ DÁN LINK GOOGLE SHEET (CHẾ ĐỘ CHỈ XEM) VÀO ĐÂY:
+  const SHEET_URL = "DÁN_LINK_GOOGLE_SHEET_CỦA_ANH_VÀO_ĐÂY";
+  const TEACHER_PASS = "khtncn2026";
+
+  // DANH SÁCH 16 ĐẤU TRƯỜNG (Có môn nào mới anh chỉ cần đổi ready: true)
+  const GRADES = [
+    {
+      title: "🌱 KHỐI LỚP 6",
+      items: [
+        { name: "⚙️ Công nghệ 6", file: "congnghe6.html", cls: "c-cn", ready: true },
+        { name: "⚡ Vật lý 6",    file: "ly6.html",       cls: "c-ly", ready: false },
+        { name: "🧪 Hóa học 6",   file: "hoa6.html",      cls: "c-hoa", ready: false },
+        { name: "🧬 Sinh học 6",  file: "sinh6.html",     cls: "c-sinh", ready: false }
+      ]
+    },
+    {
+      title: "🔬 KHỐI LỚP 7",
+      items: [
+        { name: "⚙️ Công nghệ 7", file: "congnghe7.html", cls: "c-cn", ready: false },
+        { name: "⚡ Vật lý 7",    file: "ly7.html",       cls: "c-ly", ready: false },
+        { name: "🧪 Hóa học 7",   file: "hoa7.html",      cls: "c-hoa", ready: false },
+        { name: "🧬 Sinh học 7",  file: "sinh7.html",     cls: "c-sinh", ready: false }
+      ]
+    },
+    {
+      title: "📐 KHỐI LỚP 8",
+      items: [
+        { name: "⚙️ Công nghệ 8", file: "congnghe8.html", cls: "c-cn", ready: false },
+        { name: "⚡ Vật lý 8",    file: "ly8.html",       cls: "c-ly", ready: false },
+        { name: "🧪 Hóa học 8",   file: "hoa8.html",      cls: "c-hoa", ready: false },
+        { name: "🧬 Sinh học 8",  file: "sinh8.html",     cls: "c-sinh", ready: false }
+      ]
+    },
+    {
+      title: "⚛️ KHỐI LỚP 9",
+      items: [
+        { name: "⚙️ Công nghệ 9", file: "congnghe9.html", cls: "c-cn", ready: false },
+        { name: "⚡ Vật lý 9",    file: "ly9.html",       cls: "c-ly", ready: false },
+        { name: "🧪 Hóa học 9",   file: "hoa9.html",      cls: "c-hoa", ready: false },
+        { name: "🧬 Sinh học 9",  file: "sinh9.html",     cls: "c-sinh", ready: false }
+      ]
+    }
+  ];
+
+  const container = document.getElementById('portalContent');
+  GRADES.forEach(g => {
+    let html = `<div class="card"><div class="card-title"><span>${g.title}</span></div><div class="grid">`;
+    g.items.forEach(it => {
+      if (it.ready) {
+        html += `<a href="${it.file}" class="btn ${it.cls}"><div class="btn-name">${it.name}</div><div class="btn-sub">Vào thi ngay ➔</div></a>`;
+      } else {
+        html += `<div class="btn disabled"><div class="btn-name">${it.name}</div><div class="btn-sub">⏳ Đang cập nhật</div></div>`;
+      }
+    });
+    html += `</div></div>`;
+    container.innerHTML += html;
+  });
+
+  function openModal() {
+    document.getElementById('tModal').style.display = 'flex';
+    document.getElementById('tPass').value = '';
+    document.getElementById('tErr').style.display = 'none';
+    setTimeout(() => document.getElementById('tPass').focus(), 80);
+  }
+  function closeModal(e) {
+    if (!e || e.target.id === 'tModal' || e.target.tagName === 'BUTTON') {
+      document.getElementById('tModal').style.display = 'none';
+    }
+  }
+  function checkPass() {
+    if (document.getElementById('tPass').value.trim() === TEACHER_PASS) {
+      window.open(SHEET_URL, '_blank');
+      closeModal();
+    } else {
+      document.getElementById('tErr').style.display = 'block';
+    }
+  }
+  document.getElementById('tPass').addEventListener('keypress', e => { if (e.key === 'Enter') checkPass(); });
+</script>
+</body>
+</html>
