@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Công Nghệ 8 - Cuối HKI | THCS Ninh Hòa</title>
+  <style>
+    :root { --primary: #e11d48; --primary-dark: #be123c; --secondary: #4f46e5; --success: #10b981; --danger: #ef4444; --text: #1f2937; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; color: var(--text); }
+    .app { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; box-shadow: 0 18px 30px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; min-height: 88vh; }
+    .header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+    .header-title p { font-size: 0.75rem; opacity: 0.92; }
+    .home-link { color: #fff; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+    .screen { display: none; padding: 16px; flex: 1; flex-direction: column; justify-content: space-between; }
+    .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 14px 0; text-align: left; }
+    .input-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.82rem; color: #4b5563; }
+    .input-group input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .input-group input:focus { border-color: var(--primary); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(225,29,72,0.3); }
+    .btn-sub { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 12px; background: #f8fafc; color: #374151; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .stats { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+    .combo { background: #ffe4e6; color: #be123c; padding: 2px 7px; border-radius: 12px; font-size: 0.78rem; }
+    .p-wrap { width: 100%; height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .p-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .round { display: inline-block; background: #ffe4e6; color: var(--primary-dark); padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
+    .ctx { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; color: #1e3a8a; margin-bottom: 10px; display: none; line-height: 1.4; }
+    .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin-bottom: 14px; color: #111827; white-space: pre-line; }
+    .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; color: var(--text); cursor: pointer; line-height: 1.35; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tf-btn { padding: 16px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+    .correct { background: #d1fae5 !important; border-color: var(--success) !important; color: #065f46 !important; font-weight: 700; }
+    .wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    .fb { padding: 11px; border-radius: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.4; display: none; }
+    .fb.show { display: block; }
+    .fb-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fb-no { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .next-btn { width: 100%; padding: 13px; background: var(--secondary); color: #fff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: none; margin-top: auto; }
+    .next-btn.show { display: block; }
+    .lb-box { margin-top: 12px; background: #f8fafc; border-radius: 14px; padding: 10px; border: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto; text-align: left; }
+    .lb-title { font-weight: 800; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { color: #6b7280; padding: 5px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <h1>📐 Công Nghệ 8 - Cuối HKI</h1>
+      <p>Trường THCS Ninh Hòa</p>
+    </div>
+    <a href="index.html" class="home-link">🏠 Trang chủ</a>
+  </div>
+
+  <!-- MÀN HÌNH CHÍNH -->
+  <div id="homeScreen" class="screen active">
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:2.8rem;">📐</div>
+      <h2 style="font-size:1.2rem; margin-top:4px;">Đấu Trường Công Nghệ 8</h2>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:2px;">40 câu hỏi (20 Trắc nghiệm + 20 Đúng/Sai)</p>
+      <div class="input-row">
+        <div class="input-group"><label>Họ và tên:</label><input type="text" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="input-group"><label>Lớp:</label><input type="text" id="pClass" placeholder="8A1"></div>
+      </div>
+      <button class="btn-main" onclick="startGame()">🚀 BẮT ĐẦU THI ĐẤU</button>
+      <button class="btn-sub" onclick="viewTop()">🏆 Xem Bảng Vàng Hôm Nay</button>
+      <div id="homeLb" class="lb-box" style="display:none;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.74rem; color:#9ca3af;">Tổ KHTN & Công nghệ - THCS Ninh Hòa</p>
+  </div>
+
+  <!-- MÀN HÌNH CHƠI -->
+  <div id="gameScreen" class="screen">
+    <div>
+      <div class="stats">
+        <div>🏆 <span id="sVal">0</span></div>
+        <div><span class="combo" id="cVal">🔥 x0</span></div>
+        <div>⏱️ <span id="tVal">00:00</span></div>
+        <div>📋 <span id="qVal">1/40</span></div>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pBar"></div></div>
+      <div class="round" id="rBadge">VÒNG 1</div>
+      <div class="ctx" id="ctxBox"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="nextQ()">Câu tiếp theo ➔</button>
+  </div>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <div id="resScreen" class="screen">
+    <div style="text-align:center; margin: auto 0;">
+      <h2 style="font-size:1.2rem;">🎉 Hoàn thành bài thi!</h2>
+      <p id="pSum" style="color:#6b7280; font-size:0.85rem; margin-top:2px;"></p>
+      <div style="background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;padding:12px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-around;align-items:center;">
+        <div><div style="font-size:2rem;font-weight:800;" id="fScore">0</div><div style="font-size:0.7rem;">TỔNG ĐIỂM</div></div>
+        <div style="text-align:left;font-size:0.82rem;line-height:1.5;">
+          <div>✅ Đúng: <strong id="fCorrect">0</strong></div>
+          <div>⏱️ Thời gian: <strong id="fTime">00:00</strong></div>
+          <div>🎖️ <strong id="fRank">Tập sự</strong></div>
+        </div>
+      </div>
+      <div id="saveSt" style="font-size:0.8rem;color:#059669;font-weight:600;">⏳ Đang lưu điểm...</div>
+      <div class="lb-box"><div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 8 HÔM NAY</div><div id="resLb">Đang tải...</div></div>
+      <button class="btn-main" style="margin-top:12px;" onclick="goHome()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1M-B-DkO7dGDfXw2O-I8AwOXmEb7sMcErhRCxQnjBzR1cyhcMfuToHx_3zZK1jRTZ/exec";
+  const SUBJECT_CODE = "CN8";
+
+  // DỮ LIỆU CÔNG NGHỆ 8 - CUỐI HKI (Đáp án đúng luôn ở vị trí đầu tiên)
+  const RAW_MC = [
+    ["Nét liền mảnh thể hiện:", ["Đường kích thước và đường gióng.", "Cạnh thấy, đường bao thấy.", "Đường tâm, đường trục đối xứng.", "Đường cao."]],
+    ["Theo tiêu chuẩn Việt Nam, khổ giấy A4 có kích thước là bao nhiêu?", ["297 x 210 mm", "841 x 594 mm", "594 x 420 mm", "420 x 297 mm"]],
+    ["Bản vẽ kĩ thuật sử dụng phép chiếu nào để biểu diễn vật thể?", ["Phép chiếu vuông góc.", "Phép chiếu song song.", "Phép chiếu xuyên tâm.", "Phép chiếu nghiêng."]],
+    ["Khi đọc bản vẽ chi tiết, phải đọc nội dung gì trước?", ["Khung tên.", "Hình biểu diễn.", "Kích thước.", "Yêu cầu kĩ thuật."]],
+    ["Tìm hiểu số lượng, vật liệu của một chi tiết trong bản vẽ lắp ở đâu?", ["Bảng kê.", "Khung tên.", "Phân tích chi tiết.", "Tổng hợp."]],
+    ["Bản vẽ lắp không bao gồm nội dung nào sau đây?", ["Quy trình chế tạo chi tiết.", "Hình biểu diễn.", "Kích thước.", "Bảng kê."]],
+    ["Theo Kí hiệu quy ước (TCVN 4609:1998), bộ phận nào của ngôi nhà có hai kí hiệu quy ước khác nhau để biểu diễn trên mặt cắt và trên mặt bằng?", ["Cầu thang.", "Cửa đi đơn hai cánh.", "Cửa sổ kép.", "Cửa đi đơn một cánh."]],
+    ["Trong bản vẽ nhà, kí hiệu quy ước của cửa đi đơn hai cánh được thể hiện như thế nào?", ["Hai cung tròn biểu thị hướng mở của hai cánh cửa đối xứng nhau.", "Một cung tròn biểu thị hướng mở của một cánh cửa.", "Hai đoạn thẳng song song nằm giữa hai nét tường bao.", "Ba đoạn thẳng song song nằm giữa hai nét tường bao."]],
+    ["Gia đình bạn Nam cần lắp đặt một hệ thống vòi nước ngoài trời và dây dẫn điện cho khu vườn. Để đảm bảo các vật dụng này có độ bền cao, ít bị oxy hóa ngoài môi trường và dẫn điện tốt, loại vật liệu nào sau đây là lựa chọn phù hợp nhất?", ["Đồng và hợp kim đồng.", "Gang.", "Thép.", "Chất dẻo nhiệt rắn."]],
+    ["Trong quá trình sửa chữa một chiếc quạt bàn bị vỡ phần vỏ bảo vệ động cơ, người thợ cần chọn loại vật liệu có khả năng chịu được nhiệt độ cao tỏa ra từ động cơ, độ bền cao, nhẹ và cách điện tốt. Vật liệu nào dưới đây đáp ứng tốt nhất các yêu cầu này?", ["Chất dẻo nhiệt rắn.", "Chất dẻo nhiệt.", "Cao su tự nhiên.", "Nhôm và hợp kim nhôm."]],
+    ["Khi lắp ráp mô hình cơ cấu tay quay con trượt trên đế gá, một học sinh thực hiện các thao tác:\n(1) Lắp thanh truyền vào đĩa quay\n(2) Lắp giá đỡ lên đế gá\n(3) Vặn chặt vít hãm của đĩa quay\n(4) Lắp con trượt vào thanh truyền\n(5) Lắp đĩa quay lên đế gá đồng thời đưa con trượt vào giá đỡ\nTrình tự lắp ráp đúng kĩ thuật là:", ["(2) -> (4) -> (1) -> (5) -> (3).", "(1) -> (2) -> (3) -> (4) -> (5).", "(2) -> (1) -> (5) -> (4) -> (3).", "(4) -> (5) -> (2) -> (1) -> (3)."]],
+    ["Một bộ truyền động đai trên máy khoan bàn có đường kính bánh dẫn là 120 mm và đường kính bánh bị dẫn là 360 mm. Khi động cơ làm bánh dẫn quay với tốc độ 900 vòng/phút (giả sử dây đai không bị trượt), tốc độ quay của bánh bị dẫn là bao nhiêu?", ["300 vòng/phút.", "2700 vòng/phút.", "450 vòng/phút.", "1800 vòng/phút."]],
+    ["Một chiếc xe đạp có đĩa xích gắn với bàn đạp gồm 48 răng và líp gắn với bánh sau gồm 16 răng. Nếu người đi xe đạp đều đặn làm đĩa xích quay với tốc độ 50 vòng/phút thì bánh xe sau sẽ quay với tốc độ bao nhiêu?", ["150 vòng/phút.", "16,7 vòng/phút.", "100 vòng/phút.", "300 vòng/phút."]],
+    ["Minh là một học sinh có sức khoẻ tốt, tính cách cẩn thận, kiên trì và rất thích tự tay tháo lắp, sửa chữa các đồ dùng cơ khí trong gia đình như xe đạp, quạt máy; nhưng gặp khó khăn khi đọc bản vẽ kĩ thuật phức tạp hoặc dùng phần mềm thiết kế. Công việc nào sau đây phù hợp nhất với Minh?", ["Thợ cơ khí và sửa chữa máy móc.", "Kĩ sư cơ khí chuyên về nghiên cứu, thiết kế.", "Kĩ sư cơ học nghiên cứu tính chất vật liệu.", "Kĩ thuật viên máy tự động."]],
+    ["Nhóm dụng cụ nào sau đây là dụng cụ bảo vệ an toàn điện phổ biến và thông dụng?", ["Tua vít điện, bút thử điện, kìm điện.", "Thước cặp, mũi vạch, đục kim loại.", "Cưa tay, dũa dẹt, búa nguội.", "Áp tô mát, cầu chì, công tắc điện."]],
+    ["Đặc điểm chung của các dụng cụ bảo vệ an toàn điện như tua vít điện, bút thử điện, kìm điện là gì?", ["Được bọc cách điện, không thấm nước và dễ cầm.", "Được làm hoàn toàn bằng kim loại trần để dẫn điện tốt.", "Có kích thước rất lớn và nặng để chịu được lực va đập mạnh.", "Chỉ sử dụng được một lần duy nhất trong môi trường khô ráo."]],
+    ["Để kiểm tra ổ cắm có điện hay không, người ta sử dụng:", ["Bút thử điện.", "Ủng cách điện.", "Găng tay cách điện.", "Tua vít."]],
+    ["Trong các vật dụng sau, vật dụng nào không đảm bảo an toàn khi làm việc với điện?", ["Kìm có tay cầm bằng kim loại không bọc cách điện.", "Giày cao su cách điện.", "Găng tay cách điện.", "Thảm cao su cách điện."]],
+    ["Việc đầu tiên cần làm ngay khi phát hiện thấy người bị điện giật là gì?", ["Tách nạn nhân ra khỏi nguồn điện.", "Tiến hành xoa bóp tim ngoài lồng ngực ngay lập tức.", "Thực hiện hà hơi thổi ngạt cho nạn nhân.", "Nới rộng quần áo và thắt lưng của nạn nhân."]],
+    ["Sau khi đã tách nạn nhân ra khỏi nguồn điện an toàn, trình tự các bước sơ cứu tiếp theo được thực hiện theo đúng thứ tự nào sau đây?", ["Kiểm tra tình trạng nạn nhân -> Thực hiện hô hấp nhân tạo -> Đưa nạn nhân đến cơ sở y tế gần nhất.", "Thực hiện hô hấp nhân tạo -> Kiểm tra tình trạng nạn nhân -> Đưa nạn nhân đến cơ sở y tế gần nhất.", "Đưa nạn nhân đến cơ sở y tế gần nhất -> Kiểm tra tình trạng nạn nhân -> Thực hiện hô hấp nhân tạo.", "Hà hơi thổi ngạt -> Nới rộng quần áo -> Ngắt nguồn điện bằng cầu dao gần nhất."]]
+  ];
+
+  const RAW_TF = [
+    ["Trong giờ thực hành tìm hiểu về các dụng cụ và phương pháp gia công cơ khí bằng tay:", "Một số dụng cụ gia công cơ khí cầm tay thông dụng gồm có: dũa, đục, kìm, cưa, mũi vạch, mũi đột và búa.", true, ""],
+    ["Trong giờ thực hành tìm hiểu về các dụng cụ và phương pháp gia công cơ khí bằng tay:", "Các phương pháp gia công cơ khí bằng tay phổ biến gồm có: vạch dấu, cắt kim loại bằng cưa tay, đục kim loại và dũa kim loại.", true, ""],
+    ["Trong giờ thực hành tìm hiểu về các dụng cụ và phương pháp gia công cơ khí bằng tay:", "Khi cắt kim loại bằng cưa tay, người cưa dùng lực ấn và đẩy cưa chậm để tạo lực cắt; khi kéo cưa về thì rút nhanh hơn lúc đẩy và không ấn tay vào khung cưa.", true, ""],
+    ["Trong giờ thực hành tìm hiểu về các dụng cụ và phương pháp gia công cơ khí bằng tay:", "Trước khi tiến hành đục để chặt đứt một thanh thép mỏng trên bàn nguội, bạn Hùng kẹp phôi vào ê tô, đeo găng tay bảo hộ rồi đục mà không đặt lưới chắn phoi ở phía đối diện với người đục.", false, "Theo quy tắc an toàn khi đục kim loại, bắt buộc phải có lưới chắn phoi ở phía đối diện với người đục."],
+
+    ["Thực hiện Dự án gia công chiếc móc khoá từ phôi tấm nhôm kích thước 50x50x2 mm bằng dụng cụ cầm tay:", "Quy trình gia công chiếc móc khoá từ phôi tấm nhôm gồm 4 bước theo thứ tự: Vạch dấu phôi theo bản vẽ thiết kế -> Thiết kế hình dạng móc khoá trên giấy -> Gia công móc khoá theo đường vạch dấu -> Dũa cạnh sắc và hoàn thiện sản phẩm.", false, "Thứ tự đúng phải là: Thiết kế hình dạng móc khoá trên giấy -> Vạch dấu phôi theo bản vẽ thiết kế -> Gia công móc khoá -> Dũa cạnh sắc và hoàn thiện sản phẩm."],
+    ["Thực hiện Dự án gia công chiếc móc khoá từ phôi tấm nhôm kích thước 50x50x2 mm bằng dụng cụ cầm tay:", "Khi thực hiện phương pháp dũa kim loại, mặt phẳng cần dũa của phôi được kẹp trên ê tô sao cho cách mặt ê tô một khoảng từ 10 đến 20 mm.", true, ""],
+    ["Thực hiện Dự án gia công chiếc móc khoá từ phôi tấm nhôm kích thước 50x50x2 mm bằng dụng cụ cầm tay:", "Trong kĩ thuật vạch dấu lên phôi kim loại, người thợ bôi phấn màu lên bề mặt phôi trước, sau đó dùng dụng cụ đo kết hợp với mũi vạch, mũi đột để lấy dấu theo kích thước trên bản vẽ.", true, ""],
+    ["Thực hiện Dự án gia công chiếc móc khoá từ phôi tấm nhôm kích thước 50x50x2 mm bằng dụng cụ cầm tay:", "Khi cưa cắt đường bao của chiếc móc khoá từ tấm nhôm mỏng dày 2mm, bạn Mai kẹp tấm nhôm cùng với một tấm gỗ mỏng vào ê tô để cưa giúp đường cưa thẳng, không bị xiên.", true, ""],
+
+    ["Trong buổi thực hành tìm hiểu về các biện pháp an toàn điện và dụng cụ bảo vệ an toàn điện trong gia đình:", "Để đảm bảo an toàn khi sử dụng điện, cần thực hiện nối đất cho các đồ dùng điện có vỏ kim loại thường xuyên tiếp xúc như bình nước nóng, máy giặt, tủ lạnh.", true, ""],
+    ["Trong buổi thực hành tìm hiểu về các biện pháp an toàn điện và dụng cụ bảo vệ an toàn điện trong gia đình:", "Một số dụng cụ bảo vệ an toàn điện phổ biến gồm có: tua vít điện, bút thử điện, kìm điện và găng cách điện.", false, "Tua vít điện, bút thử điện, kìm điện là dụng cụ bảo vệ an toàn điện; còn găng cách điện thuộc nhóm trang bị bảo hộ."],
+    ["Trong buổi thực hành tìm hiểu về các biện pháp an toàn điện và dụng cụ bảo vệ an toàn điện trong gia đình:", "Khi sử dụng bút thử điện để kiểm tra đồ dùng điện, người dùng đặt đầu bút thử điện vào vị trí cần kiểm tra, tay cầm bút không được chạm vào kẹp kim loại ở đuôi bút để tránh bị điện giật.", false, "Khi sử dụng bút thử điện, tay cầm bút phải chạm vào kẹp kim loại ở đuôi bút để tạo mạch kín."],
+    ["Trong buổi thực hành tìm hiểu về các biện pháp an toàn điện và dụng cụ bảo vệ an toàn điện trong gia đình:", "Trước khi thay bóng đèn bị hỏng trên trần nhà, bạn Nam đã ngắt aptomat tổng, treo biển thông báo và dùng kìm điện có tay cầm bọc vật liệu cách điện để cắt, tuốt dây điện. Cách làm của bạn Nam là đúng quy trình an toàn điện.", true, ""],
+
+    ["Tìm hiểu về nguyên tắc sử dụng và bảo quản các trang bị bảo hộ, dụng cụ bảo vệ an toàn điện trong gia đình:", "Quần áo bảo hộ, mũ bảo hộ, găng cách điện, ủng cách điện và thảm cách điện là các trang bị bảo hộ giúp bảo vệ con người tránh bị điện giật khi làm việc với điện.", true, ""],
+    ["Tìm hiểu về nguyên tắc sử dụng và bảo quản các trang bị bảo hộ, dụng cụ bảo vệ an toàn điện trong gia đình:", "Khi sử dụng tua vít điện để tháo hoặc lắp ốc vít trong mạch điện, người dùng cần lựa chọn đầu tua vít có kích thước phù hợp với rãnh của ốc vít.", true, ""],
+    ["Tìm hiểu về nguyên tắc sử dụng và bảo quản các trang bị bảo hộ, dụng cụ bảo vệ an toàn điện trong gia đình:", "Nếu lớp vỏ bọc cách điện ở tay cầm của kìm điện bị rách, ta vẫn có thể tiếp tục sử dụng bình thường đối với mạng điện gia đình miễn là không chạm tay vào phần đầu kim loại.", false, "Nếu lớp vỏ bọc cách điện bị rách, tuyệt đối không được tiếp tục sử dụng vì rất nguy hiểm, dễ gây điện giật."],
+    ["Tìm hiểu về nguyên tắc sử dụng và bảo quản các trang bị bảo hộ, dụng cụ bảo vệ an toàn điện trong gia đình:", "Sau khi dùng bút thử điện để kiểm tra ổ cắm bị hỏng trong phòng khách, bạn Lan lau sạch bụi bẩn trên bút bằng khăn khô và cất bút vào hộp đựng dụng cụ ở nơi khô ráo, tránh va đập mạnh.", true, ""],
+
+    ["Mạch điện lớp học (220V) gồm aptomat ở đầu nguồn bảo vệ chung cho cả phòng, dây dẫn nối đến 2 công tắc riêng điều khiển dãy đèn huỳnh quang và hệ thống quạt trần:", "Trong sơ đồ cấu trúc chung của mạch điện lớp học trên, nguồn điện, phụ tải và thiết bị đóng cắt, điều khiển và bảo vệ được nối với nhau bằng dây dẫn để thực hiện chức năng cung cấp ánh sáng và làm mát.", true, ""],
+    ["Mạch điện lớp học (220V) gồm aptomat ở đầu nguồn bảo vệ chung cho cả phòng, dây dẫn nối đến 2 công tắc riêng điều khiển dãy đèn huỳnh quang và hệ thống quạt trần:", "Các thành phần thuộc khối phụ tải trong mạch điện trên bao gồm: cầu dao tự động (aptomat), công tắc điện, đèn huỳnh quang và quạt trần.", false, "Phụ tải chỉ gồm đèn huỳnh quang và quạt trần. Aptomat và công tắc thuộc khối truyền dẫn, đóng cắt, điều khiển và bảo vệ."],
+    ["Mạch điện lớp học (220V) gồm aptomat ở đầu nguồn bảo vệ chung cho cả phòng, dây dẫn nối đến 2 công tắc riêng điều khiển dãy đèn huỳnh quang và hệ thống quạt trần:", "Cầu dao tự động (aptomat) và dây dẫn điện có vai trò truyền tải, đóng cắt nguồn điện và bảo vệ mạch điện của lớp học khỏi bị quá tải, chập cháy.", true, ""],
+    ["Mạch điện lớp học (220V) gồm aptomat ở đầu nguồn bảo vệ chung cho cả phòng, dây dẫn nối đến 2 công tắc riêng điều khiển dãy đèn huỳnh quang và hệ thống quạt trần:", "Nếu dây dẫn nối với dãy đèn huỳnh quang vô tình bị chập mạch làm aptomat đầu nguồn tự động ngắt, thì các quạt trần trong lớp vẫn tiếp tục hoạt động bình thường do dùng công tắc riêng.", false, "Aptomat lắp ở đầu nguồn bảo vệ chung cho cả phòng, nên khi ngắt thì toàn bộ mạch phía sau (cả đèn và quạt trần) đều mất điện và ngừng hoạt động."]
+  ];
+
+  let qs = [], idx = 0, score = 0, combo = 0, maxCombo = 0, okCnt = 0;
+  let sName = "", sClass = "", sec = 0, timer = null;
+
+  function shuffle(a) {
+    let r = [...a];
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+
+  function startGame() {
+    sName = document.getElementById('pName').value.trim();
+    sClass = document.getElementById('pClass').value.trim();
+    if (!sName || !sClass) { alert("Em hãy nhập đầy đủ Họ tên và Lớp nhé!"); return; }
+
+    const mc = shuffle(RAW_MC).map(x => ({ type: 'mc', q: x[0], ans: x[1][0], opts: shuffle(x[1]) }));
+    const tf = shuffle(RAW_TF).map(x => ({ type: 'tf', ctx: x[0], q: x[1], ans: x[2], exp: x[3] }));
+    qs = [...mc, ...tf];
+    idx = 0; score = 0; combo = 0; maxCombo = 0; okCnt = 0; sec = 0;
+
+    clearInterval(timer);
+    timer = setInterval(() => { sec++; document.getElementById('tVal').innerText = fmtTime(sec); }, 1000);
+
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = qs[idx];
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('qVal').innerText = `${idx+1}/${qs.length}`;
+    document.getElementById('pBar').style.width = `${((idx+1)/qs.length)*100}%`;
+    document.getElementById('fbBox').className = 'fb';
+    document.getElementById('nextBtn').className = 'next-btn';
+    document.getElementById('qText').innerText = q.q;
+    const box = document.getElementById('optBox');
+    box.innerHTML = '';
+
+    if (q.type === 'mc') {
+      document.getElementById('rBadge').innerText = 'PHẦN I: TRẮC NGHIỆM 4 LỰA CHỌN';
+      document.getElementById('ctxBox').style.display = 'none';
+      box.className = 'opts';
+      q.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn'; b.innerText = o;
+        b.onclick = () => checkMC(b, o, q.ans);
+        box.appendChild(b);
+      });
+    } else {
+      document.getElementById('rBadge').innerText = 'PHẦN II: ĐÚNG HAY SAI?';
+      const ctx = document.getElementById('ctxBox');
+      ctx.style.display = 'block'; ctx.innerText = '📌 ' + q.ctx;
+      box.className = 'tf-grid';
+      const bT = document.createElement('button'); bT.className = 'tf-btn'; bT.innerText = '👍 ĐÚNG';
+      bT.onclick = () => checkTF(bT, true, q.ans, q.exp);
+      const bF = document.createElement('button'); bF.className = 'tf-btn'; bF.innerText = '👎 SAI';
+      bF.onclick = () => checkTF(bF, false, q.ans, q.exp);
+      box.appendChild(bT); box.appendChild(bF);
+    }
+  }
+
+  function checkMC(btn, chosen, ans) {
+    document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b.innerText === ans) b.classList.add('correct'); });
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy nhớ đáp án màu xanh nhé.`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkTF(btn, chosen, ans, exp) {
+    const btns = document.querySelectorAll('.tf-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Tuyệt vời!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); btns[ans ? 0 : 1].classList.add('correct'); combo = 0;
+      fb.innerHTML = `❌ <strong>Sai mất rồi!</strong>${exp ? '<br>💡 ' + exp : ''}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('nextBtn').classList.add('show');
+  }
+
+  function nextQ() {
+    idx++;
+    if (idx < qs.length) renderQ(); else finishGame();
+  }
+
+  async function finishGame() {
+    clearInterval(timer);
+    const timeStr = fmtTime(sec);
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.add('active');
+    document.getElementById('pSum').innerText = `${sName} - Lớp ${sClass}`;
+    document.getElementById('fScore').innerText = score;
+    document.getElementById('fCorrect').innerText = `${okCnt}/${qs.length}`;
+    document.getElementById('fTime').innerText = timeStr;
+
+    let r = okCnt / qs.length;
+    let rank = r >= 0.9 ? "Kĩ sư Cơ khí Trưởng 👑" : r >= 0.75 ? "Chuyên gia An toàn Điện 🚀" : r >= 0.5 ? "Kĩ thuật viên Trẻ ⚡" : "Tập sự Cơ khí 🌱";
+    document.getElementById('fRank').innerText = rank;
+    document.getElementById('saveSt').innerText = "⏳ Đang lưu điểm lên Bảng vàng...";
+
+    try {
+      const p = new URLSearchParams({ action: "saveScore", subject: SUBJECT_CODE, name: sName, className: sClass, score: score, correct: `${okCnt}/${qs.length}`, maxCombo: maxCombo, time: timeStr, rank: rank });
+      const res = await fetch(`${SCRIPT_URL}?${p.toString()}`);
+      const list = await res.json();
+      document.getElementById('saveSt').innerText = "✅ Đã ghi nhận điểm thành công!";
+      renderLb(list, 'resLb');
+    } catch (e) {
+      document.getElementById('saveSt').innerText = "⚠️ Không thể lưu điểm (kiểm tra mạng hoặc Apps Script).";
+    }
+  }
+
+  function renderLb(list, id) {
+    const el = document.getElementById(id);
+    if (!list || !list.length) { el.innerHTML = "<p style='text-align:center;padding:8px;color:#6b7280;'>Chưa có lượt thi nào hôm nay.</p>"; return; }
+    let h = `<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th></tr></thead><tbody>`;
+    list.forEach((it, i) => {
+      let m = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+      h += `<tr><td><b>${m}</b></td><td>${it.name}</td><td>${it.className}</td><td style="color:#e11d48;font-weight:700;">${it.score}</td><td>${it.correct}</td></tr>`;
+    });
+    el.innerHTML = h + `</tbody></table>`;
+  }
+
+  async function viewTop() {
+    const box = document.getElementById('homeLb');
+    box.style.display = 'block';
+    box.innerHTML = `<div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 8 HÔM NAY</div><div id="hLbC" style="text-align:center;font-size:0.8rem;">⏳ Đang tải...</div>`;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard&subject=${SUBJECT_CODE}`);
+      renderLb(await res.json(), 'hLbC');
+    } catch (e) {
+      document.getElementById('hLbC').innerText = "⚠️ Lỗi tải bảng xếp hạng.";
+    }
+  }
+
+  function goHome() {
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('homeScreen').classList.add('active');
+  }
+</script>
+</body>
+</html>

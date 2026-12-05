@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Công Nghệ 9 - Cuối HKI | THCS Ninh Hòa</title>
+  <style>
+    :root { --primary: #4f46e5; --primary-dark: #3730a3; --secondary: #0284c7; --success: #10b981; --danger: #ef4444; --text: #1f2937; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; color: var(--text); }
+    .app { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; box-shadow: 0 18px 30px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; min-height: 88vh; }
+    .header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+    .header-title p { font-size: 0.75rem; opacity: 0.92; }
+    .home-link { color: #fff; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+    .screen { display: none; padding: 16px; flex: 1; flex-direction: column; justify-content: space-between; }
+    .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 14px 0; text-align: left; }
+    .input-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.82rem; color: #4b5563; }
+    .input-group input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .input-group input:focus { border-color: var(--primary); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #4f46e5, #3b82f6); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(79,70,229,0.3); }
+    .btn-sub { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 12px; background: #f8fafc; color: #374151; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .stats { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+    .combo { background: #e0e7ff; color: #3730a3; padding: 2px 7px; border-radius: 12px; font-size: 0.78rem; }
+    .p-wrap { width: 100%; height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .p-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .round { display: inline-block; background: #e0e7ff; color: var(--primary-dark); padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
+    .ctx { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; color: #1e3a8a; margin-bottom: 10px; display: none; line-height: 1.4; }
+    .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin-bottom: 14px; color: #111827; }
+    .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; color: var(--text); cursor: pointer; line-height: 1.35; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tf-btn { padding: 16px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+    .correct { background: #d1fae5 !important; border-color: var(--success) !important; color: #065f46 !important; font-weight: 700; }
+    .wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    .fb { padding: 11px; border-radius: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.4; display: none; }
+    .fb.show { display: block; }
+    .fb-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fb-no { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .next-btn { width: 100%; padding: 13px; background: var(--secondary); color: #fff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: none; margin-top: auto; }
+    .next-btn.show { display: block; }
+    .lb-box { margin-top: 12px; background: #f8fafc; border-radius: 14px; padding: 10px; border: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto; text-align: left; }
+    .lb-title { font-weight: 800; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { color: #6b7280; padding: 5px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <h1>🚀 Công Nghệ 9 - Cuối HKI</h1>
+      <p>Trường THCS Ninh Hòa</p>
+    </div>
+    <a href="index.html" class="home-link">🏠 Trang chủ</a>
+  </div>
+
+  <!-- MÀN HÌNH CHÍNH -->
+  <div id="homeScreen" class="screen active">
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:2.8rem;">🚀</div>
+      <h2 style="font-size:1.2rem; margin-top:4px;">Đấu Trường Công Nghệ 9</h2>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:2px;">36 câu hỏi (16 Trắc nghiệm + 20 Đúng/Sai)</p>
+      <div class="input-row">
+        <div class="input-group"><label>Họ và tên:</label><input type="text" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="input-group"><label>Lớp:</label><input type="text" id="pClass" placeholder="9A1"></div>
+      </div>
+      <button class="btn-main" onclick="startGame()">🚀 BẮT ĐẦU THI ĐẤU</button>
+      <button class="btn-sub" onclick="viewTop()">🏆 Xem Bảng Vàng Hôm Nay</button>
+      <div id="homeLb" class="lb-box" style="display:none;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.74rem; color:#9ca3af;">Tổ KHTN & Công nghệ - THCS Ninh Hòa</p>
+  </div>
+
+  <!-- MÀN HÌNH CHƠI -->
+  <div id="gameScreen" class="screen">
+    <div>
+      <div class="stats">
+        <div>🏆 <span id="sVal">0</span></div>
+        <div><span class="combo" id="cVal">🔥 x0</span></div>
+        <div>⏱️ <span id="tVal">00:00</span></div>
+        <div>📋 <span id="qVal">1/36</span></div>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pBar"></div></div>
+      <div class="round" id="rBadge">VÒNG 1</div>
+      <div class="ctx" id="ctxBox"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="nextQ()">Câu tiếp theo ➔</button>
+  </div>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <div id="resScreen" class="screen">
+    <div style="text-align:center; margin: auto 0;">
+      <h2 style="font-size:1.2rem;">🎉 Hoàn thành bài thi!</h2>
+      <p id="pSum" style="color:#6b7280; font-size:0.85rem; margin-top:2px;"></p>
+      <div style="background:linear-gradient(135deg,#4f46e5,#3b82f6);color:#fff;padding:12px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-around;align-items:center;">
+        <div><div style="font-size:2rem;font-weight:800;" id="fScore">0</div><div style="font-size:0.7rem;">TỔNG ĐIỂM</div></div>
+        <div style="text-align:left;font-size:0.82rem;line-height:1.5;">
+          <div>✅ Đúng: <strong id="fCorrect">0</strong></div>
+          <div>⏱️ Thời gian: <strong id="fTime">00:00</strong></div>
+          <div>🎖️ <strong id="fRank">Tập sự</strong></div>
+        </div>
+      </div>
+      <div id="saveSt" style="font-size:0.8rem;color:#059669;font-weight:600;">⏳ Đang lưu điểm...</div>
+      <div class="lb-box"><div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 9 HÔM NAY</div><div id="resLb">Đang tải...</div></div>
+      <button class="btn-main" style="margin-top:12px;" onclick="goHome()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1M-B-DkO7dGDfXw2O-I8AwOXmEb7sMcErhRCxQnjBzR1cyhcMfuToHx_3zZK1jRTZ/exec";
+  const SUBJECT_CODE = "CN9";
+
+  // DỮ LIỆU CÔNG NGHỆ 9 - CUỐI HKI (Đáp án đúng luôn ở vị trí đầu tiên)
+  const RAW_MC = [
+    ["Đối tượng lao động chủ yếu của các nghề nghiệp trong lĩnh vực kĩ thuật và công nghệ là gì?", ["Các sản phẩm công nghệ, thiết bị, máy móc và quy trình kĩ thuật.", "Các tác phẩm nghệ thuật, văn học và âm nhạc.", "Các nguồn tài nguyên thiên nhiên chưa qua khai thác.", "Các hoạt động chăm sóc sức khỏe và khám chữa bệnh."]],
+    ["Sau khi tốt nghiệp Trung học cơ sở (THCS), học sinh có thể lựa chọn hướng đi nào sau đây trong hệ thống giáo dục quốc dân?", ["Học tiếp THPT, học tại trung tâm GDTX hoặc học nghề trình độ sơ cấp, trung cấp.", "Học thẳng lên trình độ Cao đẳng hoặc Đại học.", "Chỉ được phép học tiếp tại các trường Trung học phổ thông (THPT) công lập.", "Bắt buộc phải đi làm ngay, không được tiếp tục học tập."]],
+    ["Yếu tố nào dưới đây đóng vai trò quyết định đến sự dịch chuyển cơ cấu lao động theo hướng giảm tỉ trọng lao động nông nghiệp, tăng tỉ trọng lao động công nghiệp và dịch vụ?", ["Quá trình công nghiệp hóa, hiện đại hóa và phát triển khoa học – công nghệ.", "Sự gia tăng dân số tự nhiên ở khu vực nông thôn.", "Sự thay đổi điều kiện thời tiết và khí hậu theo mùa.", "Xu hướng quay trở lại làm nghề thủ công truyền thống."]],
+    ["Để tìm kiếm thông tin chính xác và đáng tin cậy về thị trường lao động kĩ thuật, công nghệ tại Việt Nam, học sinh nên ưu tiên nguồn nào sau đây?", ["Cổng thông tin việc làm quốc gia, trung tâm dịch vụ việc làm và các trường đào tạo uy tín.", "Các tin đồn truyền miệng từ người xung quanh.", "Các bài đăng quảng cáo việc làm không rõ nguồn gốc trên mạng xã hội.", "Ý kiến chủ quan của bạn bè cùng trang lứa."]],
+    ["Bước đầu tiên trong quy trình tìm kiếm thông tin về thị trường lao động lĩnh vực kĩ thuật, công nghệ là gì?", ["Xác định mục tiêu, nội dung thông tin cần tìm kiếm.", "Phân tích, tổng hợp và đánh giá các số liệu thu thập được.", "Lựa chọn công cụ và từ khóa tìm kiếm trên Internet.", "Gửi hồ sơ xin việc trực tiếp đến các doanh nghiệp."]],
+    ["Trong mô hình lí thuyết 'Cây nghề nghiệp', bộ phận rễ cây tượng trưng cho yếu tố nào?", ["Sở thích, năng lực, tính cách và giá trị nghề nghiệp cốt lõi của cá nhân.", "Cơ hội việc làm, mức lương cao và sự thăng tiến.", "Các kĩ năng chuyên môn và phẩm chất nghề nghiệp của bản thân.", "Môi trường làm việc và điều kiện kinh tế – xã hội."]],
+    ["Trong mô hình 'Cây nghề nghiệp', trái ngọt (quả) của cây thể hiện điều gì?", ["Những thành quả nghề nghiệp như thu nhập tốt, môi trường làm việc tốt, cơ hội phát triển.", "Nền tảng kiến thức phổ thông mà học sinh tích lũy được.", "Sự định hướng của cha mẹ và thầy cô giáo.", "Các khó khăn, thử thách trong quá trình học nghề."]],
+    ["Theo lí thuyết mật mã Holland, người có sở thích làm việc với máy móc, dụng cụ, thích sửa chữa, lắp ráp và hoạt động ngoài trời thuộc nhóm tính cách nào?", ["Nhóm Kĩ thuật.", "Nhóm Nghiên cứu.", "Nhóm Xã hội.", "Nhóm Nghiệp vụ."]],
+    ["Một bạn học sinh rất thích tìm tòi nguyên lí hoạt động của mạch điện, thích giải các bài toán khó và phân tích dữ liệu khoa học. Theo mật mã Holland, bạn ấy nổi trội ở nhóm nào?", ["Nhóm Nghiên cứu.", "Nhóm Nghệ thuật.", "Nhóm Kinh doanh.", "Nhóm Xã hội."]],
+    ["Quy trình lựa chọn nghề nghiệp đúng đắn gồm mấy bước cơ bản và theo thứ tự nào?", ["3 bước: Đánh giá bản thân → Tìm hiểu thị trường lao động → Ra quyết định.", "3 bước: Tìm hiểu thị trường lao động → Đánh giá bản thân → Ra quyết định.", "4 bước: Ra quyết định → Đánh giá bản thân → Tìm hiểu nghề → Lập kế hoạch.", "2 bước: Chọn ngành có lương cao → Đăng kí học nghề."]],
+    ["Yếu tố chủ quan nào dưới đây ảnh hưởng trực tiếp đến việc lựa chọn nghề nghiệp của mỗi cá nhân?", ["Sở thích, năng lực, tính cách và tình trạng sức khỏe của bản thân.", "Nhu cầu tuyển dụng của các doanh nghiệp tại địa phương.", "Chính sách phát triển kinh tế – xã hội của Nhà nước.", "Xu hướng phát triển của cuộc Cách mạng công nghiệp 4.0."]],
+    ["Yếu tố khách quan nào cần được cân nhắc kĩ khi lựa chọn nghề nghiệp trong lĩnh vực kĩ thuật, công nghệ?", ["Hoàn cảnh kinh tế gia đình và nhu cầu nhân lực của thị trường lao động.", "Đam mê cá nhân đối với công việc thiết kế.", "Tính cách tỉ mỉ, kiên trì và cẩn thận của bản thân.", "Khả năng tư duy logic và học tốt các môn tự nhiên."]],
+    ["Mục đích chính của việc thực hiện dự án đánh giá mức độ phù hợp của bản thân với một số ngành nghề kĩ thuật, công nghệ là gì?", ["Giúp học sinh tự nhận diện điểm mạnh, điểm yếu của bản thân so với yêu cầu nghề nghiệp để có định hướng phù hợp.", "Để bắt buộc tất cả học sinh phải chọn cùng một nghề kĩ thuật.", "Để thay thế hoàn toàn kết quả học tập các môn văn hóa ở trường.", "Để tìm kiếm việc làm bán thời gian ngay khi đang học lớp 9."]],
+    ["Khi lập bảng tiêu chí đánh giá mức độ phù hợp của bản thân với nghề 'Kĩ thuật viên sửa chữa điện', tiêu chí nào sau đây là không phù hợp?", ["Có năng khiếu ca hát, biểu diễn nghệ thuật sân khấu xuất sắc.", "Có sở thích tìm hiểu và lắp đặt các thiết bị điện.", "Có tính cẩn thận, tuân thủ nghiêm ngặt quy tắc an toàn lao động.", "Không bị mù màu, có sức khỏe tốt và đôi tay khéo léo."]],
+    ["Sau khi tự đánh giá và nhận thấy bản thân yêu thích ngành Công nghệ thông tin nhưng còn yếu môn Toán và Tin học, học sinh lớp 9 nên làm gì?", ["Lập kế hoạch học tập, rèn luyện bổ sung kiến thức môn Toán, Tin học và tìm hiểu sâu hơn về ngành.", "Từ bỏ ngay lập tức vì cho rằng mình không có năng khiếu bẩm sinh.", "Vẫn giữ nguyên thói quen học tập cũ và chờ đến khi tốt nghiệp THPT mới tính.", "Chuyển sang chọn đại một ngành nghề khác theo số đông bạn bè."]],
+    ["Đâu là minh chứng thuyết phục nhất để đánh giá tiêu chí 'Năng lực học tập liên quan đến nghề kĩ thuật' của một học sinh THCS?", ["Kết quả học tập các môn Toán, Khoa học tự nhiên, Công nghệ, Tin học và sản phẩm thực hành.", "Số lượng trò chơi điện tử mà học sinh đó đã chơi.", "Số lượng bạn bè cùng lớp đăng kí vào ngành kĩ thuật đó.", "Mức độ nổi tiếng của ngành nghề đó trên mạng xã hội."]]
+  ];
+
+  const RAW_TF = [
+    ["Sau khi tốt nghiệp THCS, học sinh đứng trước nhiều lựa chọn học tập và định hướng nghề nghiệp trong bối cảnh công nghiệp hóa, hiện đại hóa:", "Học sinh tốt nghiệp THCS chỉ có một con đường duy nhất là thi vào các trường Trung học phổ thông (THPT) công lập.", false, "Học sinh có thể học tiếp THPT (công lập/tư thục), học GDTX hoặc học nghề trình độ sơ cấp, trung cấp."],
+    ["Sau khi tốt nghiệp THCS, học sinh đứng trước nhiều lựa chọn học tập và định hướng nghề nghiệp trong bối cảnh công nghiệp hóa, hiện đại hóa:", "Học sinh tốt nghiệp THCS có thể lựa chọn học trình độ trung cấp nghề tại các cơ sở giáo dục nghề nghiệp kết hợp học văn hóa THPT.", true, ""],
+    ["Sau khi tốt nghiệp THCS, học sinh đứng trước nhiều lựa chọn học tập và định hướng nghề nghiệp trong bối cảnh công nghiệp hóa, hiện đại hóa:", "Đối tượng lao động của nghề kĩ thuật, công nghệ thường là các thiết bị, máy móc, vật liệu và quy trình công nghệ.", true, ""],
+    ["Sau khi tốt nghiệp THCS, học sinh đứng trước nhiều lựa chọn học tập và định hướng nghề nghiệp trong bối cảnh công nghiệp hóa, hiện đại hóa:", "Người làm nghề trong lĩnh vực kĩ thuật, công nghệ chỉ cần sức khỏe tốt, không cần tuân thủ các quy định về an toàn lao động.", false, "Người làm nghề kĩ thuật, công nghệ bắt buộc phải tuân thủ nghiêm ngặt các quy định về an toàn lao động."],
+
+    ["Nhóm học sinh lớp 9 tìm kiếm thông tin về thị trường lao động ngành điện – điện tử và cơ khí tại Khánh Hòa và cả nước:", "Bước đầu tiên trong quy trình tìm kiếm thông tin thị trường lao động là xác định mục tiêu và nội dung thông tin cần tìm.", true, ""],
+    ["Nhóm học sinh lớp 9 tìm kiếm thông tin về thị trường lao động ngành điện – điện tử và cơ khí tại Khánh Hòa và cả nước:", "Tất cả các bài đăng tuyển dụng việc làm trên mạng xã hội đều là nguồn thông tin chính thống và đáng tin cậy tuyệt đối.", false, "Trên mạng xã hội có nhiều tin quảng cáo không rõ nguồn gốc, thiếu chính xác; cần kiểm chứng từ các nguồn chính thống."],
+    ["Nhóm học sinh lớp 9 tìm kiếm thông tin về thị trường lao động ngành điện – điện tử và cơ khí tại Khánh Hòa và cả nước:", "Học sinh có thể tra cứu thông tin thị trường lao động qua cổng thông tin việc làm quốc gia, trung tâm dịch vụ việc làm hoặc trang web của các trường đào tạo uy tín.", true, ""],
+    ["Nhóm học sinh lớp 9 tìm kiếm thông tin về thị trường lao động ngành điện – điện tử và cơ khí tại Khánh Hòa và cả nước:", "Thị trường lao động kĩ thuật luôn cố định qua các năm nên học sinh chỉ cần tìm hiểu một lần và không cần cập nhật thêm.", false, "Thị trường lao động luôn biến động theo sự phát triển của khoa học – công nghệ và kinh tế, cần thường xuyên cập nhật."],
+
+    ["Tìm hiểu về hai mô hình lí thuyết phổ biến trong định hướng nghề nghiệp là Cây nghề nghiệp và Mật mã Holland:", "Trong mô hình Cây nghề nghiệp, 'rễ cây' tượng trưng cho sở thích, năng lực, tính cách và giá trị nghề nghiệp của bản thân.", true, ""],
+    ["Tìm hiểu về hai mô hình lí thuyết phổ biến trong định hướng nghề nghiệp là Cây nghề nghiệp và Mật mã Holland:", "Trong mô hình Cây nghề nghiệp, mức lương cao, môi trường làm việc tốt và cơ hội thăng tiến được ví như 'rễ cây'.", false, "Mức lương cao, môi trường làm việc tốt và cơ hội thăng tiến được ví như 'trái ngọt (quả)' của cây nghề nghiệp."],
+    ["Tìm hiểu về hai mô hình lí thuyết phổ biến trong định hướng nghề nghiệp là Cây nghề nghiệp và Mật mã Holland:", "Theo lí thuyết mật mã Holland, hứng thú nghề nghiệp của con người được chia thành 6 nhóm cơ bản: Kĩ thuật, Nghiên cứu, Nghệ thuật, Xã hội, Kinh doanh và Nghiệp vụ.", true, ""],
+    ["Tìm hiểu về hai mô hình lí thuyết phổ biến trong định hướng nghề nghiệp là Cây nghề nghiệp và Mật mã Holland:", "Người thích làm việc với các công cụ, máy móc, thích lắp ráp, sửa chữa và tạo ra sản phẩm cụ thể thuộc nhóm Nghiệp vụ.", false, "Người thích làm việc với công cụ, máy móc, lắp ráp, sửa chữa thuộc nhóm Kĩ thuật."],
+
+    ["Việc lựa chọn nghề nghiệp chịu sự tác động đồng thời của cả yếu tố chủ quan và yếu tố khách quan:", "Quy trình lựa chọn nghề nghiệp gồm 3 bước theo thứ tự: Đánh giá bản thân → Tìm hiểu thị trường lao động → Ra quyết định.", true, ""],
+    ["Việc lựa chọn nghề nghiệp chịu sự tác động đồng thời của cả yếu tố chủ quan và yếu tố khách quan:", "Nhu cầu tuyển dụng của doanh nghiệp và xu hướng phát triển công nghệ là những yếu tố chủ quan thuộc về bản thân người chọn nghề.", false, "Nhu cầu tuyển dụng và xu hướng công nghệ là những yếu tố khách quan từ thị trường và xã hội."],
+    ["Việc lựa chọn nghề nghiệp chịu sự tác động đồng thời của cả yếu tố chủ quan và yếu tố khách quan:", "Sở thích, năng lực học tập, tính cách và tình trạng sức khỏe là những yếu tố chủ quan ảnh hưởng trực tiếp đến việc chọn nghề.", true, ""],
+    ["Việc lựa chọn nghề nghiệp chịu sự tác động đồng thời của cả yếu tố chủ quan và yếu tố khách quan:", "Học sinh nên ưu tiên chọn nghề theo phong trào hoặc theo số đông bạn bè để tránh bị lạc lõng.", false, "Cần chọn nghề dựa trên sự phù hợp với năng lực, sở thích bản thân và nhu cầu thị trường, không chọn theo phong trào hay số đông."],
+
+    ["Nam (HS lớp 9 tại Ninh Hòa) thích sửa đồ điện, học tốt Vật lí và Công nghệ, cẩn thận, khỏe mạnh, không mù màu, kinh tế gia đình trung bình; địa phương và KKT Vân Phong đang cần nhiều kĩ thuật viên điện:", "Sở thích và năng lực học tập của Nam có nhiều điểm phù hợp với nhóm nghề kĩ thuật điện, lắp đặt và sửa chữa mạng điện.", true, ""],
+    ["Nam (HS lớp 9 tại Ninh Hòa) thích sửa đồ điện, học tốt Vật lí và Công nghệ, cẩn thận, khỏe mạnh, không mù màu, kinh tế gia đình trung bình; địa phương và KKT Vân Phong đang cần nhiều kĩ thuật viên điện:", "Do hoàn cảnh kinh tế gia đình ở mức trung bình, Nam bắt buộc phải nghỉ học sau lớp 9 để đi làm lao động phổ thông.", false, "Nam có thể chọn học trung cấp nghề kết hợp học văn hóa (được miễn học phí học nghề theo chính sách phân luồng) để vừa tiết kiệm chi phí vừa có tay nghề."],
+    ["Nam (HS lớp 9 tại Ninh Hòa) thích sửa đồ điện, học tốt Vật lí và Công nghệ, cẩn thận, khỏe mạnh, không mù màu, kinh tế gia đình trung bình; địa phương và KKT Vân Phong đang cần nhiều kĩ thuật viên điện:", "Nam có thể cân nhắc lộ trình học trung cấp nghề điện công nghiệp/dân dụng kết hợp học văn hóa sau tốt nghiệp THCS để tiết kiệm chi phí và sớm có việc làm.", true, ""],
+    ["Nam (HS lớp 9 tại Ninh Hòa) thích sửa đồ điện, học tốt Vật lí và Công nghệ, cẩn thận, khỏe mạnh, không mù màu, kinh tế gia đình trung bình; địa phương và KKT Vân Phong đang cần nhiều kĩ thuật viên điện:", "Nhu cầu tuyển dụng nhân lực kĩ thuật tại địa phương và khu vực lân cận là một lợi thế khách quan thuận lợi cho định hướng nghề nghiệp của Nam.", true, ""]
+  ];
+
+  let qs = [], idx = 0, score = 0, combo = 0, maxCombo = 0, okCnt = 0;
+  let sName = "", sClass = "", sec = 0, timer = null;
+
+  function shuffle(a) {
+    let r = [...a];
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+
+  function startGame() {
+    sName = document.getElementById('pName').value.trim();
+    sClass = document.getElementById('pClass').value.trim();
+    if (!sName || !sClass) { alert("Em hãy nhập đầy đủ Họ tên và Lớp nhé!"); return; }
+
+    const mc = shuffle(RAW_MC).map(x => ({ type: 'mc', q: x[0], ans: x[1][0], opts: shuffle(x[1]) }));
+    const tf = shuffle(RAW_TF).map(x => ({ type: 'tf', ctx: x[0], q: x[1], ans: x[2], exp: x[3] }));
+    qs = [...mc, ...tf];
+    idx = 0; score = 0; combo = 0; maxCombo = 0; okCnt = 0; sec = 0;
+
+    clearInterval(timer);
+    timer = setInterval(() => { sec++; document.getElementById('tVal').innerText = fmtTime(sec); }, 1000);
+
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = qs[idx];
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('qVal').innerText = `${idx+1}/${qs.length}`;
+    document.getElementById('pBar').style.width = `${((idx+1)/qs.length)*100}%`;
+    document.getElementById('fbBox').className = 'fb';
+    document.getElementById('nextBtn').className = 'next-btn';
+    document.getElementById('qText').innerText = q.q;
+    const box = document.getElementById('optBox');
+    box.innerHTML = '';
+
+    if (q.type === 'mc') {
+      document.getElementById('rBadge').innerText = 'PHẦN I: TRẮC NGHIỆM 4 LỰA CHỌN';
+      document.getElementById('ctxBox').style.display = 'none';
+      box.className = 'opts';
+      q.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn'; b.innerText = o;
+        b.onclick = () => checkMC(b, o, q.ans);
+        box.appendChild(b);
+      });
+    } else {
+      document.getElementById('rBadge').innerText = 'PHẦN II: ĐÚNG HAY SAI?';
+      const ctx = document.getElementById('ctxBox');
+      ctx.style.display = 'block'; ctx.innerText = '📌 ' + q.ctx;
+      box.className = 'tf-grid';
+      const bT = document.createElement('button'); bT.className = 'tf-btn'; bT.innerText = '👍 ĐÚNG';
+      bT.onclick = () => checkTF(bT, true, q.ans, q.exp);
+      const bF = document.createElement('button'); bF.className = 'tf-btn'; bF.innerText = '👎 SAI';
+      bF.onclick = () => checkTF(bF, false, q.ans, q.exp);
+      box.appendChild(bT); box.appendChild(bF);
+    }
+  }
+
+  function checkMC(btn, chosen, ans) {
+    document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b.innerText === ans) b.classList.add('correct'); });
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy nhớ đáp án màu xanh nhé.`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkTF(btn, chosen, ans, exp) {
+    const btns = document.querySelectorAll('.tf-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Tuyệt vời!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); btns[ans ? 0 : 1].classList.add('correct'); combo = 0;
+      fb.innerHTML = `❌ <strong>Sai mất rồi!</strong>${exp ? '<br>💡 ' + exp : ''}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('nextBtn').classList.add('show');
+  }
+
+  function nextQ() {
+    idx++;
+    if (idx < qs.length) renderQ(); else finishGame();
+  }
+
+  async function finishGame() {
+    clearInterval(timer);
+    const timeStr = fmtTime(sec);
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.add('active');
+    document.getElementById('pSum').innerText = `${sName} - Lớp ${sClass}`;
+    document.getElementById('fScore').innerText = score;
+    document.getElementById('fCorrect').innerText = `${okCnt}/${qs.length}`;
+    document.getElementById('fTime').innerText = timeStr;
+
+    let r = okCnt / qs.length;
+    let rank = r >= 0.9 ? "Chuyên gia Hướng nghiệp 👑" : r >= 0.75 ? "Nhà Định hướng Tương lai 🚀" : r >= 0.5 ? "Người Khám phá Nghề nghiệp ⚡" : "Tập sự Hướng nghiệp 🌱";
+    document.getElementById('fRank').innerText = rank;
+    document.getElementById('saveSt').innerText = "⏳ Đang lưu điểm lên Bảng vàng...";
+
+    try {
+      const p = new URLSearchParams({ action: "saveScore", subject: SUBJECT_CODE, name: sName, className: sClass, score: score, correct: `${okCnt}/${qs.length}`, maxCombo: maxCombo, time: timeStr, rank: rank });
+      const res = await fetch(`${SCRIPT_URL}?${p.toString()}`);
+      const list = await res.json();
+      document.getElementById('saveSt').innerText = "✅ Đã ghi nhận điểm thành công!";
+      renderLb(list, 'resLb');
+    } catch (e) {
+      document.getElementById('saveSt').innerText = "⚠️ Không thể lưu điểm (kiểm tra mạng hoặc Apps Script).";
+    }
+  }
+
+  function renderLb(list, id) {
+    const el = document.getElementById(id);
+    if (!list || !list.length) { el.innerHTML = "<p style='text-align:center;padding:8px;color:#6b7280;'>Chưa có lượt thi nào hôm nay.</p>"; return; }
+    let h = `<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th></tr></thead><tbody>`;
+    list.forEach((it, i) => {
+      let m = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+      h += `<tr><td><b>${m}</b></td><td>${it.name}</td><td>${it.className}</td><td style="color:#4f46e5;font-weight:700;">${it.score}</td><td>${it.correct}</td></tr>`;
+    });
+    el.innerHTML = h + `</tbody></table>`;
+  }
+
+  async function viewTop() {
+    const box = document.getElementById('homeLb');
+    box.style.display = 'block';
+    box.innerHTML = `<div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 9 HÔM NAY</div><div id="hLbC" style="text-align:center;font-size:0.8rem;">⏳ Đang tải...</div>`;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard&subject=${SUBJECT_CODE}`);
+      renderLb(await res.json(), 'hLbC');
+    } catch (e) {
+      document.getElementById('hLbC').innerText = "⚠️ Lỗi tải bảng xếp hạng.";
+    }
+  }
+
+  function goHome() {
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('homeScreen').classList.add('active');
+  }
+</script>
+</body>
+</html>
