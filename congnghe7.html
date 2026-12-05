@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Công Nghệ 7 - Cuối HKI | THCS Ninh Hòa</title>
+  <style>
+    :root { --primary: #ea580c; --primary-dark: #c2410c; --secondary: #4f46e5; --success: #10b981; --danger: #ef4444; --text: #1f2937; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #ea580c 0%, #d97706 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; color: var(--text); }
+    .app { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; box-shadow: 0 18px 30px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; min-height: 88vh; }
+    .header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+    .header-title p { font-size: 0.75rem; opacity: 0.92; }
+    .home-link { color: #fff; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+    .screen { display: none; padding: 16px; flex: 1; flex-direction: column; justify-content: space-between; }
+    .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 14px 0; text-align: left; }
+    .input-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.82rem; color: #4b5563; }
+    .input-group input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .input-group input:focus { border-color: var(--primary); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ea580c, #d97706); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(234,88,12,0.3); }
+    .btn-sub { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 12px; background: #f8fafc; color: #374151; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .stats { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+    .combo { background: #ffedd5; color: #c2410c; padding: 2px 7px; border-radius: 12px; font-size: 0.78rem; }
+    .p-wrap { width: 100%; height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .p-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .round { display: inline-block; background: #ffedd5; color: var(--primary-dark); padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
+    .ctx { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; color: #1e3a8a; margin-bottom: 10px; display: none; line-height: 1.4; }
+    .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin-bottom: 14px; color: #111827; }
+    .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; color: var(--text); cursor: pointer; line-height: 1.35; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tf-btn { padding: 16px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+    .correct { background: #d1fae5 !important; border-color: var(--success) !important; color: #065f46 !important; font-weight: 700; }
+    .wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    .fb { padding: 11px; border-radius: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.4; display: none; }
+    .fb.show { display: block; }
+    .fb-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fb-no { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .next-btn { width: 100%; padding: 13px; background: var(--secondary); color: #fff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: none; margin-top: auto; }
+    .next-btn.show { display: block; }
+    .lb-box { margin-top: 12px; background: #f8fafc; border-radius: 14px; padding: 10px; border: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto; text-align: left; }
+    .lb-title { font-weight: 800; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { color: #6b7280; padding: 5px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <h1>🌾 Công Nghệ 7 - Cuối HKI</h1>
+      <p>Trường THCS Ninh Hòa</p>
+    </div>
+    <a href="index.html" class="home-link">🏠 Trang chủ</a>
+  </div>
+
+  <!-- MÀN HÌNH CHÍNH -->
+  <div id="homeScreen" class="screen active">
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:2.8rem;">🌾</div>
+      <h2 style="font-size:1.2rem; margin-top:4px;">Đấu Trường Công Nghệ 7</h2>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:2px;">41 câu hỏi (17 Trắc nghiệm + 24 Đúng/Sai)</p>
+      <div class="input-row">
+        <div class="input-group"><label>Họ và tên:</label><input type="text" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="input-group"><label>Lớp:</label><input type="text" id="pClass" placeholder="7A1"></div>
+      </div>
+      <button class="btn-main" onclick="startGame()">🚀 BẮT ĐẦU THI ĐẤU</button>
+      <button class="btn-sub" onclick="viewTop()">🏆 Xem Bảng Vàng Hôm Nay</button>
+      <div id="homeLb" class="lb-box" style="display:none;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.74rem; color:#9ca3af;">Tổ KHTN & Công nghệ - THCS Ninh Hòa</p>
+  </div>
+
+  <!-- MÀN HÌNH CHƠI -->
+  <div id="gameScreen" class="screen">
+    <div>
+      <div class="stats">
+        <div>🏆 <span id="sVal">0</span></div>
+        <div><span class="combo" id="cVal">🔥 x0</span></div>
+        <div>⏱️ <span id="tVal">00:00</span></div>
+        <div>📋 <span id="qVal">1/41</span></div>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pBar"></div></div>
+      <div class="round" id="rBadge">VÒNG 1</div>
+      <div class="ctx" id="ctxBox"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="nextQ()">Câu tiếp theo ➔</button>
+  </div>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <div id="resScreen" class="screen">
+    <div style="text-align:center; margin: auto 0;">
+      <h2 style="font-size:1.2rem;">🎉 Hoàn thành bài thi!</h2>
+      <p id="pSum" style="color:#6b7280; font-size:0.85rem; margin-top:2px;"></p>
+      <div style="background:linear-gradient(135deg,#ea580c,#d97706);color:#fff;padding:12px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-around;align-items:center;">
+        <div><div style="font-size:2rem;font-weight:800;" id="fScore">0</div><div style="font-size:0.7rem;">TỔNG ĐIỂM</div></div>
+        <div style="text-align:left;font-size:0.82rem;line-height:1.5;">
+          <div>✅ Đúng: <strong id="fCorrect">0</strong></div>
+          <div>⏱️ Thời gian: <strong id="fTime">00:00</strong></div>
+          <div>🎖️ <strong id="fRank">Tập sự</strong></div>
+        </div>
+      </div>
+      <div id="saveSt" style="font-size:0.8rem;color:#059669;font-weight:600;">⏳ Đang lưu điểm...</div>
+      <div class="lb-box"><div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 7 HÔM NAY</div><div id="resLb">Đang tải...</div></div>
+      <button class="btn-main" style="margin-top:12px;" onclick="goHome()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1M-B-DkO7dGDfXw2O-I8AwOXmEb7sMcErhRCxQnjBzR1cyhcMfuToHx_3zZK1jRTZ/exec";
+  const SUBJECT_CODE = "CN7";
+
+  // DỮ LIỆU CÔNG NGHỆ 7 - CUỐI HKI (Đáp án đúng luôn ở vị trí đầu tiên)
+  const RAW_MC = [
+    ["Sản phẩm nào sau đây do ngành trồng trọt cung cấp?", ["Rau xanh.", "Thịt lợn.", "Trứng gà.", "Sữa bò."]],
+    ["Trồng trọt cung cấp nguyên liệu chủ yếu cho ngành nào sau đây?", ["Công nghiệp chế biến thực phẩm.", "Công nghiệp sản xuất vật liệu xây dựng.", "Công nghiệp chế tạo máy móc nông nghiệp.", "Công nghiệp sản xuất xi măng."]],
+    ["Nhóm cây trồng nào sau đây thuộc nhóm cây công nghiệp?", ["Cà phê, cao su, điều.", "Lúa, lạc, khoai lang.", "Cam, xoài, thanh long.", "Ngô, mía, bắp cải."]],
+    ["Phương án nào sau đây nói về triển vọng trồng trọt ở nước ta?", ["Phát triển theo hướng ứng dụng công nghệ cao.", "Thu hẹp quy mô sản xuất.", "Hạn chế thị trường xuất khẩu.", "Giảm đầu tư máy móc, công nghệ."]],
+    ["Ngành nghề nào sau đây thuộc lĩnh vực trồng trọt?", ["Kĩ sư chọn giống cây trồng.", "Kĩ sư cơ khí.", "Kĩ sư thuỷ sản.", "Bác sĩ thú y."]],
+    ["Đặc điểm nào sau đây là đặc điểm nổi bật của trồng trọt công nghệ cao?", ["Ứng dụng công nghệ hiện đại.", "Sử dụng nhiều dụng cụ thủ công.", "Không sử dụng máy móc.", "Nhiều lao động và không yêu cầu trình độ cao."]],
+    ["Trồng trọt trong nhà kính thuộc phương thức trồng trọt nào sau đây?", ["Trồng trọt trong nhà có mái che.", "Trồng trọt ngoài tự nhiên.", "Trồng trọt kết hợp.", "Trồng thuỷ canh."]],
+    ["Phương án nào sau đây là ưu điểm của trồng trọt ngoài tự nhiên?", ["Chi phí sản xuất thấp.", "Khả năng quản lý sâu bệnh cao.", "Có thể sản xuất được rau quả trái vụ.", "Có thể tạo ra năng suất cao."]],
+    ["Khi thu hoạch sản phẩm trồng trọt cần đảm bảo yêu cầu nào sau đây?", ["Đúng lúc, nhanh gọn, cẩn thận.", "Đúng lúc.", "Chỉ cần nhanh gọn.", "Đúng lúc, nhanh gọn."]],
+    ["Nhóm cây trồng nào sau đây thường được thu hoạch bằng phương pháp cắt?", ["Lúa, hoa hồng, rau muống.", "Lạc, củ cải, ngô.", "Khoai tây, khoai lang, gừng.", "Nhãn, sắn, mận."]],
+    ["Thu hoạch sản phẩm trồng trọt đúng thời điểm và đúng cách nhằm mục đích nào sau đây?", ["Đảm bảo năng suất và chất lượng sản phẩm.", "Giảm công sức chăm sóc cây trồng.", "Ít tốn công thu hoạch.", "Kéo dài thời gian sinh trưởng của cây."]],
+    ["Loại phân bón nào sau đây thường được sử dụng để cung cấp chất dinh dưỡng cho cây trong quá trình trồng rau an toàn?", ["Phân vi sinh.", "Phân động vật chưa qua xử lý.", "Phân hoá học.", "Phân từ rác thải sinh hoạt."]],
+    ["Đất trồng rau an toàn cần đảm bảo yêu cầu nào sau đây?", ["Tơi xốp và không chứa chất độc hại.", "Có khả năng giữ nước tốt.", "Có độ chua phù hợp.", "Được bổ sung nhiều phân bón hoá học."]],
+    ["Biện pháp nào sau đây thường được sử dụng để phòng trừ sâu, bệnh hại cho rau an toàn?", ["Bắt sâu bằng tay kết hợp sử dụng chế phẩm sinh học.", "Tăng lượng phân đạm cho cây.", "Phun thuốc hoá học.", "Tưới nhiều nước hơn cho cây."]],
+    ["Phương án nào sau đây là thời vụ trồng rừng của các tỉnh miền Bắc?", ["Mùa thu và mùa xuân.", "Mùa thu và mùa đông.", "Mùa xuân và mùa hè.", "Mùa hè và mùa thu."]],
+    ["Phương án nào sau đây là thời vụ trồng rừng của các tỉnh miền Trung và miền Nam?", ["Mùa mưa.", "Mùa xuân.", "Mùa hè.", "Mùa khô."]],
+    ["Trồng rừng bằng cây con rễ trần gồm mấy bước cơ bản?", ["5 bước.", "3 bước.", "4 bước.", "6 bước."]]
+  ];
+
+  const RAW_TF = [
+    ["Nhóm học sinh giâm cành hoa hồng, tưới nhiều nước khiến đất luôn ẩm ướt; sau 1 tuần một số cành héo, thối gốc:", "Cành hoa hồng được sử dụng làm cành giâm trong tình huống trên.", true, ""],
+    ["Nhóm học sinh giâm cành hoa hồng, tưới nhiều nước khiến đất luôn ẩm ướt; sau 1 tuần một số cành héo, thối gốc:", "Chậu đất giâm cành cần có khả năng giữ ẩm và thoát nước phù hợp.", true, ""],
+    ["Nhóm học sinh giâm cành hoa hồng, tưới nhiều nước khiến đất luôn ẩm ướt; sau 1 tuần một số cành héo, thối gốc:", "Cành hoa hồng bị héo chứng tỏ cây không nhân giống được bằng phương pháp giâm cành.", false, "Hoa hồng nhân giống rất tốt bằng giâm cành; cành bị héo là do chăm sóc sai cách (tưới quá nhiều gây úng)."],
+    ["Nhóm học sinh giâm cành hoa hồng, tưới nhiều nước khiến đất luôn ẩm ướt; sau 1 tuần một số cành héo, thối gốc:", "Tưới quá nhiều có thể khiến phần gốc cành giâm bị thối do đất bị úng nước.", true, ""],
+    ["Nhóm học sinh giâm cành hoa hồng, tưới nhiều nước khiến đất luôn ẩm ướt; sau 1 tuần một số cành héo, thối gốc:", "Cần giảm lượng nước tưới và loại bỏ cành bị thối gốc để tránh ảnh hưởng đến các cành khác.", true, ""],
+    ["Nhóm học sinh giâm cành hoa hồng, tưới nhiều nước khiến đất luôn ẩm ướt; sau 1 tuần một số cành héo, thối gốc:", "Cần tiếp tục tưới nước thật nhiều để cành giâm nhanh chóng phục hồi và ra rễ.", false, "Tưới thêm nước sẽ làm đất càng ngập úng và khiến các cành còn lại bị thối gốc."],
+
+    ["Dự án trồng rau (5 HS): 2 gói hạt cải (15.000đ/gói), 1 bao phân vi sinh 10 kg (70.000đ), 2 chai chế phẩm sinh học (35.000đ/chai), 1 bộ dụng cụ (110.000đ), chi phí khác 100.000đ:", "Dự trù kinh phí là việc ước tính các khoản chi cần thiết để thực hiện dự án.", true, ""],
+    ["Dự án trồng rau (5 HS): 2 gói hạt cải (15.000đ/gói), 1 bao phân vi sinh 10 kg (70.000đ), 2 chai chế phẩm sinh học (35.000đ/chai), 1 bộ dụng cụ (110.000đ), chi phí khác 100.000đ:", "Mỗi bao phân vi sinh trong bản dự trù có khối lượng là 15 kg.", false, "Theo đề bài, mỗi bao phân vi sinh có khối lượng là 10 kg."],
+    ["Dự án trồng rau (5 HS): 2 gói hạt cải (15.000đ/gói), 1 bao phân vi sinh 10 kg (70.000đ), 2 chai chế phẩm sinh học (35.000đ/chai), 1 bộ dụng cụ (110.000đ), chi phí khác 100.000đ:", "Tổng số tiền mua hạt giống, phân bón vi sinh và chế phẩm sinh học là 150.000 đồng.", false, "Tổng tiền = 2×15.000 + 70.000 + 2×35.000 = 170.000 đồng."],
+    ["Dự án trồng rau (5 HS): 2 gói hạt cải (15.000đ/gói), 1 bao phân vi sinh 10 kg (70.000đ), 2 chai chế phẩm sinh học (35.000đ/chai), 1 bộ dụng cụ (110.000đ), chi phí khác 100.000đ:", "Tổng số tiền thực hiện dự án là 380.000 đồng.", true, ""],
+    ["Dự án trồng rau (5 HS): 2 gói hạt cải (15.000đ/gói), 1 bao phân vi sinh 10 kg (70.000đ), 2 chai chế phẩm sinh học (35.000đ/chai), 1 bộ dụng cụ (110.000đ), chi phí khác 100.000đ:", "Đã có bảng dự trù kinh phí nên nhóm không cần ghi chép thêm phần thu – chi thực tế trong quá trình trồng rau.", false, "Vẫn cần ghi chép thu – chi thực tế để quản lý tài chính và đối chiếu với dự trù."],
+    ["Dự án trồng rau (5 HS): 2 gói hạt cải (15.000đ/gói), 1 bao phân vi sinh 10 kg (70.000đ), 2 chai chế phẩm sinh học (35.000đ/chai), 1 bộ dụng cụ (110.000đ), chi phí khác 100.000đ:", "Nếu nhà trường tài trợ cho nhóm bộ dụng cụ trồng rau và tưới nước thì mỗi học sinh cần góp 54.000 đồng để thực hiện dự án.", true, ""],
+
+    ["Nhóm HS lớp 7 dự định trồng rau an toàn tại khu đất trống của trường (15 m²). Nhóm trưởng phân công tìm hiểu đất, nước, hạt giống, dụng cụ và kế hoạch:", "Dự án trồng rau an toàn được nhóm học sinh lớp 7 dự định thực hiện tại một khu đất trống của trường.", true, ""],
+    ["Nhóm HS lớp 7 dự định trồng rau an toàn tại khu đất trống của trường (15 m²). Nhóm trưởng phân công tìm hiểu đất, nước, hạt giống, dụng cụ và kế hoạch:", "Giáo viên chủ nhiệm là người trực tiếp phân công nhiệm vụ cho các thành viên trong nhóm.", false, "Trong tình huống, nhóm trưởng là người phân công nhiệm vụ cho các thành viên."],
+    ["Nhóm HS lớp 7 dự định trồng rau an toàn tại khu đất trống của trường (15 m²). Nhóm trưởng phân công tìm hiểu đất, nước, hạt giống, dụng cụ và kế hoạch:", "Khi lập kế hoạch dự án, chỉ cần thống nhất loại rau trồng, không cần phân công nhiệm vụ cụ thể cho từng thành viên.", false, "Cần phân công nhiệm vụ cụ thể cho từng thành viên để phối hợp thực hiện hiệu quả."],
+    ["Nhóm HS lớp 7 dự định trồng rau an toàn tại khu đất trống của trường (15 m²). Nhóm trưởng phân công tìm hiểu đất, nước, hạt giống, dụng cụ và kế hoạch:", "Lựa chọn loại rau trồng cần căn cứ vào điều kiện khí hậu, đất đai và nhu cầu sử dụng.", true, ""],
+    ["Nhóm HS lớp 7 dự định trồng rau an toàn tại khu đất trống của trường (15 m²). Nhóm trưởng phân công tìm hiểu đất, nước, hạt giống, dụng cụ và kế hoạch:", "Nếu khu đất thường xuyên bị ngập úng, nhóm học sinh nên đề xuất lên luống cao và tạo rãnh thoát nước trước khi trồng rau.", true, ""],
+    ["Nhóm HS lớp 7 dự định trồng rau an toàn tại khu đất trống của trường (15 m²). Nhóm trưởng phân công tìm hiểu đất, nước, hạt giống, dụng cụ và kế hoạch:", "Nếu sợ trễ vụ, nhóm có thể bỏ qua bước lập kế hoạch và tiến hành mua hạt, làm đất và gieo ngay.", false, "Không được bỏ qua bước lập kế hoạch vì dễ gây lãng phí, sai kỹ thuật và không đạt hiệu quả."],
+
+    ["Nhóm HS tham gia trồng cây con có bầu đất tại địa phương miền núi:", "Trồng rừng bằng cây con có bầu là một phương pháp trồng rừng phổ biến.", true, ""],
+    ["Nhóm HS tham gia trồng cây con có bầu đất tại địa phương miền núi:", "Theo đúng quy trình kĩ thuật thì bước đầu tiên là đặt bầu vào lỗ trong hố.", false, "Bước đầu tiên là tạo lỗ trong hố đất, sau đó mới rạch bỏ vỏ bầu và đặt bầu vào lỗ."],
+    ["Nhóm HS tham gia trồng cây con có bầu đất tại địa phương miền núi:", "Khi tháo vỏ bầu, cần thao tác nhẹ nhàng để tránh làm vỡ bầu và tổn thương rễ cây.", true, ""],
+    ["Nhóm HS tham gia trồng cây con có bầu đất tại địa phương miền núi:", "Khi trồng cây con có vỏ bầu bằng túi ni-lông, không cần phải rạch vỏ bầu để tránh tổn thương rễ.", false, "Bắt buộc phải rạch bỏ túi ni-lông để rễ cây phát triển ra ngoài đất và không gây ô nhiễm."],
+    ["Nhóm HS tham gia trồng cây con có bầu đất tại địa phương miền núi:", "Nếu hố đã đào sẵn có chiều sâu nông hơn chiều cao của bầu, vẫn cứ đặt bầu cây vào rồi phủ đất kín phần bầu nhô lên là được.", false, "Phải đào lỗ đủ sâu bằng chiều cao bầu đất để cây đứng vững và rễ bám chắc vào đất."],
+    ["Nhóm HS tham gia trồng cây con có bầu đất tại địa phương miền núi:", "Do trồng cây con có bầu trên vùng đồi núi dễ sạt lở, nên nhóm học sinh cần phải thực hiện lấp và nén đất 2 lần để cố định gốc cây, giúp rễ nhanh chóng bám vào đất.", true, ""]
+  ];
+
+  let qs = [], idx = 0, score = 0, combo = 0, maxCombo = 0, okCnt = 0;
+  let sName = "", sClass = "", sec = 0, timer = null;
+
+  function shuffle(a) {
+    let r = [...a];
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+    return r;
+  }
+  function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+
+  function startGame() {
+    sName = document.getElementById('pName').value.trim();
+    sClass = document.getElementById('pClass').value.trim();
+    if (!sName || !sClass) { alert("Em hãy nhập đầy đủ Họ tên và Lớp nhé!"); return; }
+
+    const mc = shuffle(RAW_MC).map(x => ({ type: 'mc', q: x[0], ans: x[1][0], opts: shuffle(x[1]) }));
+    const tf = shuffle(RAW_TF).map(x => ({ type: 'tf', ctx: x[0], q: x[1], ans: x[2], exp: x[3] }));
+    qs = [...mc, ...tf];
+    idx = 0; score = 0; combo = 0; maxCombo = 0; okCnt = 0; sec = 0;
+
+    clearInterval(timer);
+    timer = setInterval(() => { sec++; document.getElementById('tVal').innerText = fmtTime(sec); }, 1000);
+
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = qs[idx];
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('qVal').innerText = `${idx+1}/${qs.length}`;
+    document.getElementById('pBar').style.width = `${((idx+1)/qs.length)*100}%`;
+    document.getElementById('fbBox').className = 'fb';
+    document.getElementById('nextBtn').className = 'next-btn';
+    document.getElementById('qText').innerText = q.q;
+    const box = document.getElementById('optBox');
+    box.innerHTML = '';
+
+    if (q.type === 'mc') {
+      document.getElementById('rBadge').innerText = 'PHẦN I: TRẮC NGHIỆM 4 LỰA CHỌN';
+      document.getElementById('ctxBox').style.display = 'none';
+      box.className = 'opts';
+      q.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn'; b.innerText = o;
+        b.onclick = () => checkMC(b, o, q.ans);
+        box.appendChild(b);
+      });
+    } else {
+      document.getElementById('rBadge').innerText = 'PHẦN II: ĐÚNG HAY SAI?';
+      const ctx = document.getElementById('ctxBox');
+      ctx.style.display = 'block'; ctx.innerText = '📌 ' + q.ctx;
+      box.className = 'tf-grid';
+      const bT = document.createElement('button'); bT.className = 'tf-btn'; bT.innerText = '👍 ĐÚNG';
+      bT.onclick = () => checkTF(bT, true, q.ans, q.exp);
+      const bF = document.createElement('button'); bF.className = 'tf-btn'; bF.innerText = '👎 SAI';
+      bF.onclick = () => checkTF(bF, false, q.ans, q.exp);
+      box.appendChild(bT); box.appendChild(bF);
+    }
+  }
+
+  function checkMC(btn, chosen, ans) {
+    document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b.innerText === ans) b.classList.add('correct'); });
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy nhớ đáp án màu xanh nhé.`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkTF(btn, chosen, ans, exp) {
+    const btns = document.querySelectorAll('.tf-btn');
+    btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Tuyệt vời!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); btns[ans ? 0 : 1].classList.add('correct'); combo = 0;
+      fb.innerHTML = `❌ <strong>Sai mất rồi!</strong>${exp ? '<br>💡 ' + exp : ''}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('nextBtn').classList.add('show');
+  }
+
+  function nextQ() {
+    idx++;
+    if (idx < qs.length) renderQ(); else finishGame();
+  }
+
+  async function finishGame() {
+    clearInterval(timer);
+    const timeStr = fmtTime(sec);
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.add('active');
+    document.getElementById('pSum').innerText = `${sName} - Lớp ${sClass}`;
+    document.getElementById('fScore').innerText = score;
+    document.getElementById('fCorrect').innerText = `${okCnt}/${qs.length}`;
+    document.getElementById('fTime').innerText = timeStr;
+
+    let r = okCnt / qs.length;
+    let rank = r >= 0.9 ? "Kĩ sư Nông nghiệp Xuất sắc 👑" : r >= 0.75 ? "Chuyên gia Trồng trọt 🚀" : r >= 0.5 ? "Kĩ thuật viên Trẻ ⚡" : "Tập sự Trồng trọt 🌱";
+    document.getElementById('fRank').innerText = rank;
+    document.getElementById('saveSt').innerText = "⏳ Đang lưu điểm lên Bảng vàng...";
+
+    try {
+      const p = new URLSearchParams({ action: "saveScore", subject: SUBJECT_CODE, name: sName, className: sClass, score: score, correct: `${okCnt}/${qs.length}`, maxCombo: maxCombo, time: timeStr, rank: rank });
+      const res = await fetch(`${SCRIPT_URL}?${p.toString()}`);
+      const list = await res.json();
+      document.getElementById('saveSt').innerText = "✅ Đã ghi nhận điểm thành công!";
+      renderLb(list, 'resLb');
+    } catch (e) {
+      document.getElementById('saveSt').innerText = "⚠️ Không thể lưu điểm (kiểm tra mạng hoặc Apps Script).";
+    }
+  }
+
+  function renderLb(list, id) {
+    const el = document.getElementById(id);
+    if (!list || !list.length) { el.innerHTML = "<p style='text-align:center;padding:8px;color:#6b7280;'>Chưa có lượt thi nào hôm nay.</p>"; return; }
+    let h = `<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th></tr></thead><tbody>`;
+    list.forEach((it, i) => {
+      let m = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+      h += `<tr><td><b>${m}</b></td><td>${it.name}</td><td>${it.className}</td><td style="color:#ea580c;font-weight:700;">${it.score}</td><td>${it.correct}</td></tr>`;
+    });
+    el.innerHTML = h + `</tbody></table>`;
+  }
+
+  async function viewTop() {
+    const box = document.getElementById('homeLb');
+    box.style.display = 'block';
+    box.innerHTML = `<div class="lb-title">🏆 TOP 10 CÔNG NGHỆ 7 HÔM NAY</div><div id="hLbC" style="text-align:center;font-size:0.8rem;">⏳ Đang tải...</div>`;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard&subject=${SUBJECT_CODE}`);
+      renderLb(await res.json(), 'hLbC');
+    } catch (e) {
+      document.getElementById('hLbC').innerText = "⚠️ Lỗi tải bảng xếp hạng.";
+    }
+  }
+
+  function goHome() {
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('homeScreen').classList.add('active');
+  }
+</script>
+</body>
+</html>
