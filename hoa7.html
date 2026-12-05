@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Hóa Học 7 - Cuối HKI | THCS Ninh Hòa</title>
+  <style>
+    :root { --primary: #ea580c; --primary-dark: #c2410c; --secondary: #4f46e5; --success: #10b981; --danger: #ef4444; --text: #1f2937; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #ea580c 0%, #f97316 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; color: var(--text); }
+    .app { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; box-shadow: 0 18px 30px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; min-height: 88vh; }
+    .header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+    .header-title p { font-size: 0.75rem; opacity: 0.92; }
+    .home-link { color: #fff; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+    .screen { display: none; padding: 16px; flex: 1; flex-direction: column; justify-content: space-between; }
+    .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 14px 0; text-align: left; }
+    .input-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.82rem; color: #4b5563; }
+    .input-group input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .input-group input:focus { border-color: var(--primary); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ea580c, #f97316); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(234,88,12,0.3); }
+    .btn-sub { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 12px; background: #f8fafc; color: #374151; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .stats { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+    .combo { background: #ffedd5; color: #c2410c; padding: 2px 7px; border-radius: 12px; font-size: 0.78rem; }
+    .p-wrap { width: 100%; height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .p-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .round { display: inline-block; background: #ffedd5; color: var(--primary-dark); padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
+    .ctx { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; color: #1e3a8a; margin-bottom: 10px; display: none; line-height: 1.4; }
+    .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin-bottom: 14px; color: #111827; }
+    .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; color: var(--text); cursor: pointer; line-height: 1.35; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tf-btn { padding: 16px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+    .sa-box { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sa-input { flex: 1; padding: 13px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 1.08rem; font-weight: 700; text-align: center; outline: none; }
+    .sa-btn { padding: 0 18px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .correct { background: #d1fae5 !important; border-color: var(--success) !important; color: #065f46 !important; font-weight: 700; }
+    .wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    .fb { padding: 11px; border-radius: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.4; display: none; }
+    .fb.show { display: block; }
+    .fb-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fb-no { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .next-btn { width: 100%; padding: 13px; background: var(--secondary); color: #fff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: none; margin-top: auto; }
+    .next-btn.show { display: block; }
+    .lb-box { margin-top: 12px; background: #f8fafc; border-radius: 14px; padding: 10px; border: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto; text-align: left; }
+    .lb-title { font-weight: 800; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { color: #6b7280; padding: 5px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <h1>🧪 Hóa Học 7 - Cuối HKI</h1>
+      <p>Trường THCS Ninh Hòa</p>
+    </div>
+    <a href="index.html" class="home-link">🏠 Trang chủ</a>
+  </div>
+
+  <div id="homeScreen" class="screen active">
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:2.8rem;">🧪</div>
+      <h2 style="font-size:1.2rem; margin-top:4px;">Đấu Trường Hóa Học 7</h2>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:2px;">34 câu hỏi (11 Trắc nghiệm + 16 Đúng/Sai + 7 Trả lời ngắn)</p>
+      <div class="input-row">
+        <div class="input-group"><label>Họ và tên:</label><input type="text" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="input-group"><label>Lớp:</label><input type="text" id="pClass" placeholder="7A1"></div>
+      </div>
+      <button class="btn-main" onclick="startGame()">🚀 BẮT ĐẦU THI ĐẤU</button>
+      <button class="btn-sub" onclick="viewTop()">🏆 Xem Bảng Vàng Hôm Nay</button>
+      <div id="homeLb" class="lb-box" style="display:none;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.74rem; color:#9ca3af;">Tổ KHTN & Công nghệ - THCS Ninh Hòa</p>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div>
+      <div class="stats">
+        <div>🏆 <span id="sVal">0</span></div>
+        <div><span class="combo" id="cVal">🔥 x0</span></div>
+        <div>⏱️ <span id="tVal">00:00</span></div>
+        <div>📋 <span id="qVal">1/34</span></div>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pBar"></div></div>
+      <div class="round" id="rBadge">VÒNG 1</div>
+      <div class="ctx" id="ctxBox"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="nextQ()">Câu tiếp theo ➔</button>
+  </div>
+
+  <div id="resScreen" class="screen">
+    <div style="text-align:center; margin: auto 0;">
+      <h2 style="font-size:1.2rem;">🎉 Hoàn thành bài thi!</h2>
+      <p id="pSum" style="color:#6b7280; font-size:0.85rem; margin-top:2px;"></p>
+      <div style="background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;padding:12px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-around;align-items:center;">
+        <div><div style="font-size:2rem;font-weight:800;" id="fScore">0</div><div style="font-size:0.7rem;">TỔNG ĐIỂM</div></div>
+        <div style="text-align:left;font-size:0.82rem;line-height:1.5;">
+          <div>✅ Đúng: <strong id="fCorrect">0</strong></div>
+          <div>⏱️ Thời gian: <strong id="fTime">00:00</strong></div>
+          <div>🎖️ <strong id="fRank">Tập sự</strong></div>
+        </div>
+      </div>
+      <div id="saveSt" style="font-size:0.8rem;color:#059669;font-weight:600;">⏳ Đang lưu điểm...</div>
+      <div class="lb-box"><div class="lb-title">🏆 TOP 10 HÓA HỌC 7 HÔM NAY</div><div id="resLb">Đang tải...</div></div>
+      <button class="btn-main" style="margin-top:12px;" onclick="goHome()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1M-B-DkO7dGDfXw2O-I8AwOXmEb7sMcErhRCxQnjBzR1cyhcMfuToHx_3zZK1jRTZ/exec";
+  const SUBJECT_CODE = "HOA7";
+
+  const RAW_MC = [
+    ["Năm nguyên tử Hydrogen được viết như sau:", ["5 H", "5 Hy", "5 h", "H5"]],
+    ["Ở điều kiện thường, đơn chất kim loại nào tồn tại ở thể lỏng?", ["Thủy ngân.", "Đồng.", "Nhôm.", "Sắt."]],
+    ["Nguyên tố R có số hiệu nguyên tử là 8. Số electron có trong nguyên tử R là:", ["8", "6", "4", "2"]],
+    ["Nguyên tố R có số hiệu nguyên tử là 8. Số lớp electron có trong nguyên tử R là:", ["2", "8", "6", "4"]],
+    ["Nguyên tố R có số hiệu nguyên tử là 8. Số electron lớp ngoài cùng có trong nguyên tử R là:", ["6", "8", "4", "2"]],
+    ["Cho các nguyên tố có số hiệu nguyên tử lần lượt là: Li (Z = 3), Na (Z = 11), Mg (Z = 12), Cl (Z = 17). Các nguyên tố cùng thuộc một chu kì trong bảng tuần hoàn là:", ["Na, Mg và Cl.", "Li và Na.", "Li, Mg và Cl.", "Li, Na và Mg."]],
+    ["Nguyên tố X có số hiệu nguyên tử là 20; có 2 electron ở lớp ngoài cùng; có 4 lớp electron. Trong bảng tuần hoàn, nguyên tố X thuộc:", ["Nhóm IIA.", "Nhóm IIIA.", "Nhóm IVA.", "Nhóm VA."]],
+    ["Nguyên tố X có số hiệu nguyên tử là 20; có 2 electron ở lớp ngoài cùng; có 4 lớp electron. Trong bảng tuần hoàn, nguyên tố X thuộc:", ["Chu kì 4.", "Chu kì 2.", "Chu kì 3.", "Chu kì 5."]],
+    ["Nguyên tố X có số hiệu nguyên tử là 20; có 2 electron ở lớp ngoài cùng; có 4 lớp electron. Trong bảng tuần hoàn, nguyên tố X thuộc:", ["Ô số 20.", "Ô số 2.", "Ô số 4.", "Ô số 10."]],
+    ["Nguyên tố hóa học là tập hợp những nguyên tử cùng loại có cùng:", ["Số proton trong hạt nhân.", "Số electron lớp ngoài cùng.", "Số lớp electron.", "Khối lượng nguyên tử."]],
+    ["Phân tử Y nặng gấp 8 lần phân tử hydrogen (H2). Khối lượng phân tử Y là bao nhiêu amu? (Biết H = 1 amu)", ["16", "8", "2", "9"]]
+  ];
+
+  const RAW_TF = [
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Kí hiệu hóa học của Neon, Helium lần lượt là N; He.", false, "Kí hiệu của Neon là Ne (N là Nitrogen), Helium là He."],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon có 10 proton và Helium có 2 proton trong hạt nhân.", true, ""],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon có 2 lớp electron và 2 electron ở lớp ngoài cùng.", false, "Neon (Z = 10) có 2 lớp electron (lớp 1 có 2e, lớp 2 có 8e) nên có 8 electron ở lớp ngoài cùng."],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon có 2 electron trong lớp vỏ nguyên tử.", false, "Neon có số hiệu nguyên tử là 10 nên có 10 electron trong lớp vỏ."],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon có điện tích hạt nhân là +10.", true, ""],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon nằm ở ô số 10 trong bảng tuần hoàn.", true, ""],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon nằm cùng chu kì với các nguyên tố Lithium (Z = 3); Carbon (Z = 6); Oxygen (Z = 8).", true, ""],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Helium có 8 electron ở lớp ngoài cùng.", false, "Helium chỉ có tổng cộng 2 electron (nằm ở lớp thứ nhất)."],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Neon thuộc nhóm VIIIA trong bảng tuần hoàn.", true, ""],
+    ["Trong bảng tuần hoàn, Helium có số hiệu nguyên tử là 2 và ở nhóm VIIIA; Neon có số hiệu nguyên tử là 10 và ở chu kì 2:", "Helium ở chu kì 1 trong bảng tuần hoàn.", true, ""],
+
+    ["Nhận định về Bảng tuần hoàn các nguyên tố hóa học:", "Bảng tuần hoàn các nguyên tố hóa học được sắp xếp theo chiều tăng dần khối lượng nguyên tử.", false, "Bảng tuần hoàn được sắp xếp theo chiều tăng dần điện tích hạt nhân (số hiệu nguyên tử)."],
+    ["Nhận định về Bảng tuần hoàn các nguyên tố hóa học:", "Mỗi nguyên tố hóa học được xếp vào một ô của bảng tuần hoàn gọi là ô nguyên tố.", true, ""],
+    ["Nhận định về Bảng tuần hoàn các nguyên tố hóa học:", "Số hiệu nguyên tử của một nguyên tố luôn bằng số thứ tự của nguyên tố đó trong bảng tuần hoàn.", true, ""],
+    ["Nhận định về Bảng tuần hoàn các nguyên tố hóa học:", "Bảng tuần hoàn hiện nay gồm có 8 chu kì và được đánh số từ 1 đến 8.", false, "Bảng tuần hoàn hiện nay gồm có 7 chu kì (từ 1 đến 7)."],
+    ["Nhận định về Bảng tuần hoàn các nguyên tố hóa học:", "Nguyên tố khí hiếm nằm ở nhóm đầu tiên (nhóm IA) của bảng tuần hoàn.", false, "Nguyên tố khí hiếm nằm ở nhóm cuối cùng (nhóm VIIIA)."],
+    ["Nhận định về Bảng tuần hoàn các nguyên tố hóa học:", "Tất cả các nguyên tố phi kim trong bảng tuần hoàn đều nằm ở góc dưới bên trái của bảng.", false, "Các nguyên tố phi kim chủ yếu nằm ở góc trên bên phải của bảng tuần hoàn."]
+  ];
+
+  const RAW_SA = [
+    ["Trong các chất: nước, khí hydrogen, kim loại đồng, khí oxygen, khí methane. Có bao nhiêu đơn chất?", ["3"], "3 đơn chất: khí hydrogen, kim loại đồng, khí oxygen."],
+    ["Trong các chất: nước, khí hydrogen, kim loại đồng, khí oxygen, khí methane. Có bao nhiêu hợp chất?", ["2"], "2 hợp chất: nước, khí methane."],
+    ["Trong nguyên tử X có 7 electron. Số proton trong hạt nhân của X là bao nhiêu?", ["7"], "Nguyên tử trung hòa về điện nên số p = số e = 7."],
+    ["Ngày nay, bảng tuần hoàn có bao nhiêu nguyên tố hóa học?", ["118"], "Bảng tuần hoàn hiện nay có 118 nguyên tố hóa học."],
+    ["Trong phân tử aluminium oxide gồm 2 nguyên tử Al và 3 nguyên tử O. Khối lượng phân tử aluminium oxide là bao nhiêu amu? (Al = 27; O = 16)", ["102"], "2 × 27 + 3 × 16 = 54 + 48 = 102 amu."],
+    ["Hạt nhân của nguyên tử Sodium (Na) có điện tích hạt nhân là +11. Số hạt proton có trong hạt nhân nguyên tử Sodium là bao nhiêu?", ["11"], "Điện tích hạt nhân là +11 nên có 11 hạt proton."],
+    ["Cho các kí hiệu hóa học: Ca, CL, na, Mg, H, al. Có bao nhiêu kí hiệu hóa học viết SAI?", ["3"], "3 kí hiệu viết sai: CL (đúng là Cl), na (đúng là Na), al (đúng là Al)."]
+  ];
+
+  let qs = [], idx = 0, score = 0, combo = 0, maxCombo = 0, okCnt = 0;
+  let sName = "", sClass = "", sec = 0, timer = null;
+
+  function shuffle(a) { let r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+  function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+
+  function startGame() {
+    sName = document.getElementById('pName').value.trim();
+    sClass = document.getElementById('pClass').value.trim();
+    if (!sName || !sClass) { alert("Em hãy nhập đầy đủ Họ tên và Lớp nhé!"); return; }
+    const mc = shuffle(RAW_MC).map(x => ({ type: 'mc', q: x[0], ans: x[1][0], opts: shuffle(x[1]) }));
+    const tf = shuffle(RAW_TF).map(x => ({ type: 'tf', ctx: x[0], q: x[1], ans: x[2], exp: x[3] }));
+    const sa = shuffle(RAW_SA).map(x => ({ type: 'sa', q: x[0], ans: x[1], exp: x[2] }));
+    qs = [...mc, ...tf, ...sa];
+    idx = 0; score = 0; combo = 0; maxCombo = 0; okCnt = 0; sec = 0;
+    clearInterval(timer);
+    timer = setInterval(() => { sec++; document.getElementById('tVal').innerText = fmtTime(sec); }, 1000);
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = qs[idx];
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('qVal').innerText = `${idx+1}/${qs.length}`;
+    document.getElementById('pBar').style.width = `${((idx+1)/qs.length)*100}%`;
+    document.getElementById('fbBox').className = 'fb';
+    document.getElementById('nextBtn').className = 'next-btn';
+    document.getElementById('qText').innerText = q.q;
+    const box = document.getElementById('optBox');
+    box.innerHTML = '';
+
+    if (q.type === 'mc') {
+      document.getElementById('rBadge').innerText = 'PHẦN 1: TRẮC NGHIỆM 4 LỰA CHỌN';
+      document.getElementById('ctxBox').style.display = 'none';
+      box.className = 'opts';
+      q.opts.forEach(o => {
+        const b = document.createElement('button'); b.className = 'opt-btn'; b.innerText = o;
+        b.onclick = () => checkMC(b, o, q.ans); box.appendChild(b);
+      });
+    } else if (q.type === 'tf') {
+      document.getElementById('rBadge').innerText = 'PHẦN 2: ĐÚNG HAY SAI?';
+      const ctx = document.getElementById('ctxBox'); ctx.style.display = 'block'; ctx.innerText = '📌 ' + q.ctx;
+      box.className = 'tf-grid';
+      const bT = document.createElement('button'); bT.className = 'tf-btn'; bT.innerText = '👍 ĐÚNG';
+      bT.onclick = () => checkTF(bT, true, q.ans, q.exp);
+      const bF = document.createElement('button'); bF.className = 'tf-btn'; bF.innerText = '👎 SAI';
+      bF.onclick = () => checkTF(bF, false, q.ans, q.exp);
+      box.appendChild(bT); box.appendChild(bF);
+    } else {
+      document.getElementById('rBadge').innerText = 'PHẦN 3: TRẢ LỜI NGẮN (NHẬP SỐ)';
+      const ctx = document.getElementById('ctxBox'); ctx.style.display = 'block'; ctx.innerText = '✍️ Chỉ nhập kết quả bằng số vào ô bên dưới:';
+      box.className = 'sa-box';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'sa-input'; inp.id = 'saInp'; inp.placeholder = 'Nhập số...';
+      const btn = document.createElement('button'); btn.className = 'sa-btn'; btn.id = 'saBtn'; btn.innerText = 'Kiểm tra';
+      btn.onclick = () => checkSA(q.ans, q.exp);
+      inp.addEventListener('keypress', e => { if (e.key === 'Enter') checkSA(q.ans, q.exp); });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 80);
+    }
+  }
+
+  function checkMC(btn, chosen, ans) {
+    document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b.innerText === ans) b.classList.add('correct'); });
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy nhớ đáp án màu xanh nhé.`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkTF(btn, chosen, ans, exp) {
+    const btns = document.querySelectorAll('.tf-btn'); btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Tuyệt vời!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); btns[ans ? 0 : 1].classList.add('correct'); combo = 0;
+      fb.innerHTML = `❌ <strong>Sai mất rồi!</strong>${exp ? '<br>💡 ' + exp : ''}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkSA(validList, exp) {
+    const inp = document.getElementById('saInp'), btn = document.getElementById('saBtn');
+    const val = inp.value.trim().replace(/\s+/g, '');
+    if (!val) { alert("Em hãy nhập kết quả số vào ô nhé!"); return; }
+    inp.disabled = true; btn.disabled = true;
+    const fb = document.getElementById('fbBox');
+    if (validList.some(v => v.toLowerCase() === val.toLowerCase())) {
+      inp.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác! Đáp án: ${validList[0]}</strong> (+${add} điểm)<br>💡 ${exp}`; fb.className = 'fb fb-ok show';
+    } else {
+      inp.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng! Đáp án đúng là: ${validList[0]}</strong><br>💡 ${exp}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function updateUI() { document.getElementById('sVal').innerText = score; document.getElementById('cVal').innerText = `🔥 x${combo}`; document.getElementById('nextBtn').classList.add('show'); }
+  function nextQ() { idx++; if (idx < qs.length) renderQ(); else finishGame(); }
+
+  async function finishGame() {
+    clearInterval(timer);
+    const timeStr = fmtTime(sec);
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.add('active');
+    document.getElementById('pSum').innerText = `${sName} - Lớp ${sClass}`;
+    document.getElementById('fScore').innerText = score;
+    document.getElementById('fCorrect').innerText = `${okCnt}/${qs.length}`;
+    document.getElementById('fTime').innerText = timeStr;
+    let r = okCnt / qs.length;
+    let rank = r >= 0.9 ? "Nhà Hóa Học Xuất Sắc 👑" : r >= 0.75 ? "Chuyên Gia Nguyên Tử 🚀" : r >= 0.5 ? "Kỹ Thuật Viên Phòng Lab ⚡" : "Tập Sự Hóa Học 🌱";
+    document.getElementById('fRank').innerText = rank;
+    document.getElementById('saveSt').innerText = "⏳ Đang lưu điểm lên Bảng vàng...";
+    try {
+      const p = new URLSearchParams({ action: "saveScore", subject: SUBJECT_CODE, name: sName, className: sClass, score: score, correct: `${okCnt}/${qs.length}`, maxCombo: maxCombo, time: timeStr, rank: rank });
+      const res = await fetch(`${SCRIPT_URL}?${p.toString()}`);
+      document.getElementById('saveSt').innerText = "✅ Đã ghi nhận điểm thành công!";
+      renderLb(await res.json(), 'resLb');
+    } catch (e) { document.getElementById('saveSt').innerText = "⚠️ Không thể lưu điểm (kiểm tra mạng)."; }
+  }
+
+  function renderLb(list, id) {
+    const el = document.getElementById(id);
+    if (!list || !list.length) { el.innerHTML = "<p style='text-align:center;padding:8px;color:#6b7280;'>Chưa có lượt thi nào hôm nay.</p>"; return; }
+    let h = `<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th></tr></thead><tbody>`;
+    list.forEach((it, i) => {
+      let m = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+      h += `<tr><td><b>${m}</b></td><td>${it.name}</td><td>${it.className}</td><td style="color:#ea580c;font-weight:700;">${it.score}</td><td>${it.correct}</td></tr>`;
+    });
+    el.innerHTML = h + `</tbody></table>`;
+  }
+
+  async function viewTop() {
+    const box = document.getElementById('homeLb'); box.style.display = 'block';
+    box.innerHTML = `<div class="lb-title">🏆 TOP 10 HÓA HỌC 7 HÔM NAY</div><div id="hLbC" style="text-align:center;font-size:0.8rem;">⏳ Đang tải...</div>`;
+    try { const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard&subject=${SUBJECT_CODE}`); renderLb(await res.json(), 'hLbC'); }
+    catch (e) { document.getElementById('hLbC').innerText = "⚠️ Lỗi tải bảng xếp hạng."; }
+  }
+  function goHome() { document.getElementById('resScreen').classList.remove('active'); document.getElementById('homeScreen').classList.add('active'); }
+</script>
+</body>
+</html>

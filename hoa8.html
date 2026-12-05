@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Đấu Trường Hóa Học 8 - Cuối HKI | THCS Ninh Hòa</title>
+  <style>
+    :root { --primary: #ea580c; --primary-dark: #c2410c; --secondary: #4f46e5; --success: #10b981; --danger: #ef4444; --text: #1f2937; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(135deg, #ea580c 0%, #f97316 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 10px; color: var(--text); }
+    .app { background: #fff; width: 100%; max-width: 480px; border-radius: 22px; box-shadow: 0 18px 30px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; min-height: 88vh; }
+    .header { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title h1 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+    .header-title p { font-size: 0.75rem; opacity: 0.92; }
+    .home-link { color: #fff; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
+    .screen { display: none; padding: 16px; flex: 1; flex-direction: column; justify-content: space-between; }
+    .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .input-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 14px 0; text-align: left; }
+    .input-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.82rem; color: #4b5563; }
+    .input-group input { width: 100%; padding: 11px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; outline: none; }
+    .input-group input:focus { border-color: var(--primary); }
+    .btn-main { width: 100%; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(135deg, #ea580c, #f97316); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(234,88,12,0.3); }
+    .btn-sub { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 12px; background: #f8fafc; color: #374151; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .stats { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 0.84rem; }
+    .combo { background: #ffedd5; color: #c2410c; padding: 2px 7px; border-radius: 12px; font-size: 0.78rem; }
+    .p-wrap { width: 100%; height: 7px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .p-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .round { display: inline-block; background: #ffedd5; color: var(--primary-dark); padding: 4px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 800; margin-bottom: 8px; }
+    .ctx { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 8px 10px; border-radius: 8px; font-size: 0.81rem; color: #1e3a8a; margin-bottom: 10px; display: none; line-height: 1.4; }
+    .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.45; margin-bottom: 14px; color: #111827; white-space: pre-line; }
+    .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; text-align: left; padding: 12px 14px; background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; color: var(--text); cursor: pointer; line-height: 1.35; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .tf-btn { padding: 16px; font-size: 1.1rem; font-weight: 800; border-radius: 14px; border: 2px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+    .sa-box { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sa-input { flex: 1; padding: 13px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 1.08rem; font-weight: 700; text-align: center; outline: none; }
+    .sa-btn { padding: 0 18px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .correct { background: #d1fae5 !important; border-color: var(--success) !important; color: #065f46 !important; font-weight: 700; }
+    .wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+    .fb { padding: 11px; border-radius: 12px; margin-bottom: 12px; font-size: 0.86rem; line-height: 1.4; display: none; }
+    .fb.show { display: block; }
+    .fb-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fb-no { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .next-btn { width: 100%; padding: 13px; background: var(--secondary); color: #fff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: none; margin-top: auto; }
+    .next-btn.show { display: block; }
+    .lb-box { margin-top: 12px; background: #f8fafc; border-radius: 14px; padding: 10px; border: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto; text-align: left; }
+    .lb-title { font-weight: 800; font-size: 0.85rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { color: #6b7280; padding: 5px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-title">
+      <h1>🧪 Hóa Học 8 - Cuối HKI</h1>
+      <p>Trường THCS Ninh Hòa</p>
+    </div>
+    <a href="index.html" class="home-link">🏠 Trang chủ</a>
+  </div>
+
+  <div id="homeScreen" class="screen active">
+    <div style="text-align:center; margin: auto 0;">
+      <div style="font-size:2.8rem;">🧪</div>
+      <h2 style="font-size:1.2rem; margin-top:4px;">Đấu Trường Hóa Học 8</h2>
+      <p style="font-size:0.82rem; color:#6b7280; margin-top:2px;">25 câu hỏi (8 Trắc nghiệm + 12 Đúng/Sai + 5 Trả lời ngắn)</p>
+      <div class="input-row">
+        <div class="input-group"><label>Họ và tên:</label><input type="text" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="input-group"><label>Lớp:</label><input type="text" id="pClass" placeholder="8A1"></div>
+      </div>
+      <button class="btn-main" onclick="startGame()">🚀 BẮT ĐẦU THI ĐẤU</button>
+      <button class="btn-sub" onclick="viewTop()">🏆 Xem Bảng Vàng Hôm Nay</button>
+      <div id="homeLb" class="lb-box" style="display:none;"></div>
+    </div>
+    <p style="text-align:center; font-size:0.74rem; color:#9ca3af;">Tổ KHTN & Công nghệ - THCS Ninh Hòa</p>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div>
+      <div class="stats">
+        <div>🏆 <span id="sVal">0</span></div>
+        <div><span class="combo" id="cVal">🔥 x0</span></div>
+        <div>⏱️ <span id="tVal">00:00</span></div>
+        <div>📋 <span id="qVal">1/25</span></div>
+      </div>
+      <div class="p-wrap"><div class="p-fill" id="pBar"></div></div>
+      <div class="round" id="rBadge">VÒNG 1</div>
+      <div class="ctx" id="ctxBox"></div>
+      <div class="q-text" id="qText"></div>
+      <div id="optBox"></div>
+      <div id="fbBox" class="fb"></div>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="nextQ()">Câu tiếp theo ➔</button>
+  </div>
+
+  <div id="resScreen" class="screen">
+    <div style="text-align:center; margin: auto 0;">
+      <h2 style="font-size:1.2rem;">🎉 Hoàn thành bài thi!</h2>
+      <p id="pSum" style="color:#6b7280; font-size:0.85rem; margin-top:2px;"></p>
+      <div style="background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;padding:12px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-around;align-items:center;">
+        <div><div style="font-size:2rem;font-weight:800;" id="fScore">0</div><div style="font-size:0.7rem;">TỔNG ĐIỂM</div></div>
+        <div style="text-align:left;font-size:0.82rem;line-height:1.5;">
+          <div>✅ Đúng: <strong id="fCorrect">0</strong></div>
+          <div>⏱️ Thời gian: <strong id="fTime">00:00</strong></div>
+          <div>🎖️ <strong id="fRank">Tập sự</strong></div>
+        </div>
+      </div>
+      <div id="saveSt" style="font-size:0.8rem;color:#059669;font-weight:600;">⏳ Đang lưu điểm...</div>
+      <div class="lb-box"><div class="lb-title">🏆 TOP 10 HÓA HỌC 8 HÔM NAY</div><div id="resLb">Đang tải...</div></div>
+      <button class="btn-main" style="margin-top:12px;" onclick="goHome()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1M-B-DkO7dGDfXw2O-I8AwOXmEb7sMcErhRCxQnjBzR1cyhcMfuToHx_3zZK1jRTZ/exec";
+  const SUBJECT_CODE = "HOA8";
+
+  const RAW_MC = [
+    ["Dấu hiệu nào sau đây có thể chứng tỏ đã xảy ra phản ứng hóa học?", ["Xuất hiện chất khí hoặc kết tủa mới.", "Nước đá tan thành nước.", "Đường hòa tan vào nước.", "Nước bay hơi."]],
+    ["Khối lượng mol của khí carbon dioxide (CO2) là:", ["44 g/mol.", "28 g/mol.", "32 g/mol.", "CO2 không có khối lượng mol."]],
+    ["Số mol có trong 9 g nước (H2O) là (H = 1; O = 16):", ["0,5 mol.", "0,25 mol.", "1 mol.", "2 mol."]],
+    ["Một nhà máy dự tính sản xuất 100 tấn NH3 từ N2 và H2. Tuy nhiên, thực tế chỉ thu được 25 tấn NH3. Hiệu suất của phản ứng sản xuất NH3 là:", ["25,0%.", "4,0%.", "40%.", "2,5%."]],
+    ["Đốt cháy hoàn toàn 7,5 gam than đá có chứa 4% tạp chất không cháy. Thể tích khí oxygen cần dùng (đkc: 25°C và 1 bar) là:", ["14,874 lít.", "49,58 lít.", "74,37 lít.", "37,185 lít."]],
+    ["Chất xúc tác là chất:", ["Làm tăng tốc độ phản ứng và còn nguyên sau phản ứng.", "Làm giảm khối lượng sản phẩm.", "Luôn là chất tham gia phản ứng.", "Làm phản ứng dừng lại."]],
+    ["Yếu tố nào sau đây thường làm tăng tốc độ phản ứng giữa chất rắn và dung dịch?", ["Nghiền nhỏ chất rắn.", "Giảm nhiệt độ.", "Giảm diện tích tiếp xúc.", "Pha loãng dung dịch."]],
+    ["Cho ba mẫu đá vôi (100% CaCO3) có cùng khối lượng: mẫu 1 dạng khối, mẫu 2 dạng viên nhỏ, mẫu 3 dạng bột mịn vào ba cốc đựng cùng thể tích dung dịch HCl (dư, cùng nồng độ). Thời gian để đá vôi tan hết lần lượt là t1, t2, t3 giây. So sánh nào đúng?", ["t3 < t2 < t1.", "t1 < t2 < t3.", "t1 = t2 = t3.", "t2 < t1 < t3."]]
+  ];
+
+  const RAW_TF = [
+    ["Xét các phát biểu về dung dịch và nồng độ:", "Dung dịch là hỗn hợp lỏng đồng nhất của chất tan và dung môi.", true, ""],
+    ["Xét các phát biểu về dung dịch và nồng độ:", "Độ tan của một chất trong nước là số gam chất đó tan trong 100 g nước để tạo thành dung dịch bão hòa ở nhiệt độ và áp suất xác định.", true, ""],
+    ["Xét các phát biểu về dung dịch và nồng độ:", "Nồng độ phần trăm cho biết số gam chất tan có trong 100 g dung dịch.", true, ""],
+    ["Xét các phát biểu về dung dịch và nồng độ:", "Hoà tan 4 gam NaOH vào nước để được 400 ml dung dịch. Nồng độ mol của dung dịch thu được là 0,25M.", true, ""],
+    ["Xét các phát biểu về dung dịch và nồng độ:", "Khi thêm nước vào một dung dịch, nồng độ phần trăm của dung dịch thường tăng lên.", false, "Thêm nước làm tăng khối lượng dung dịch nên nồng độ phần trăm GIẢM xuống."],
+    ["Xét các phát biểu về dung dịch và nồng độ:", "Trộn 100 g dung dịch đường glucose 10% với 150 g dung dịch đường glucose 15% thu được dung dịch mới có nồng độ 14%.", false, "m_ct = 10 + 22,5 = 32,5 g; m_dd = 250 g => C% = (32,5 / 250) × 100% = 13%."],
+
+    ["Xét các phát biểu về phản ứng hóa học và tốc độ phản ứng:", "Trong phản ứng hóa học, tổng khối lượng các chất trước và sau phản ứng được bảo toàn.", true, ""],
+    ["Xét các phát biểu về phản ứng hóa học và tốc độ phản ứng:", "Khi lập phương trình hóa học, chỉ số trong công thức hóa học được tùy ý thay đổi để cân bằng.", false, "Không được thay đổi chỉ số trong công thức hóa học, chỉ được thêm hệ số trước công thức."],
+    ["Xét các phát biểu về phản ứng hóa học và tốc độ phản ứng:", "Tăng nhiệt độ thường làm tăng tốc độ của nhiều phản ứng hóa học.", true, ""],
+    ["Xét các phát biểu về phản ứng hóa học và tốc độ phản ứng:", "Cho 2 viên đá vôi (cùng kích thước) vào 2 cốc đựng dung dịch HCl 0,1M và 1M thì viên đá vôi trong cốc HCl 1M phản ứng nhanh hơn do nồng độ lớn hơn.", true, ""],
+    ["Xét các phát biểu về phản ứng hóa học và tốc độ phản ứng:", "Chất xúc tác làm thay đổi tốc độ phản ứng và không bị tiêu hao sau phản ứng.", true, ""],
+    ["Xét các phát biểu về phản ứng hóa học và tốc độ phản ứng:", "Khi điều chế oxygen từ KClO3, phản ứng xảy ra nhanh hơn khi có MnO2 và MnO2 không thay đổi sau phản ứng, vậy MnO2 là chất tham gia phản ứng.", false, "MnO2 là CHẤT XÚC TÁC, không phải chất tham gia phản ứng."]
+  ];
+
+  const RAW_SA = [
+    ["Đốt cháy m gam kim loại Magnesium (Mg) trong không khí thu được 8 gam hợp chất MgO. Biết khối lượng Mg tham gia bằng 1,5 lần khối lượng oxygen tham gia phản ứng. Giá trị của m là bao nhiêu?", ["4,8", "4.8"], "m_Mg + m_O2 = 8 và m_Mg = 1,5 m_O2 => 2,5 m_O2 = 8 => m_O2 = 3,2 g => m_Mg = 4,8 g."],
+    ["Cho một thanh nhôm tác dụng với dung dịch hydrochloric acid thu được 26,7 gam muối nhôm và 0,6 gam khí hydrogen thoát ra. Tổng khối lượng các chất phản ứng là bao nhiêu gam?", ["27,3", "27.3"], "Theo ĐLBTKL: Tổng khối lượng chất phản ứng = 26,7 + 0,6 = 27,3 g."],
+    ["Hệ số thích hợp trước CTHH của HCl trong sơ đồ: Fe + ...HCl → FeCl2 + H2 là bao nhiêu?", ["2"], "PTHH: Fe + 2HCl → FeCl2 + H2."],
+    ["Hệ số thích hợp trước CTHH của NH3 trong sơ đồ: N2 + 3H2 → ...NH3 là bao nhiêu?", ["2"], "PTHH: N2 + 3H2 → 2NH3."],
+    ["Cho 2 thí nghiệm:\n- Thí nghiệm 1: Để que đóm còn tàn đỏ ngoài không khí.\n- Thí nghiệm 2: Đưa que đóm còn tàn đỏ vào bình chứa khí oxygen.\nThí nghiệm số mấy có phản ứng xảy ra với tốc độ nhanh hơn? (Chỉ ghi số 1 hoặc 2)", ["2"], "Thí nghiệm 2 nhanh hơn vì nồng độ khí oxygen trong bình cao hơn ngoài không khí."]
+  ];
+
+  let qs = [], idx = 0, score = 0, combo = 0, maxCombo = 0, okCnt = 0;
+  let sName = "", sClass = "", sec = 0, timer = null;
+
+  function shuffle(a) { let r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+  function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ":" + String(s%60).padStart(2,'0'); }
+
+  function startGame() {
+    sName = document.getElementById('pName').value.trim();
+    sClass = document.getElementById('pClass').value.trim();
+    if (!sName || !sClass) { alert("Em hãy nhập đầy đủ Họ tên và Lớp nhé!"); return; }
+    const mc = shuffle(RAW_MC).map(x => ({ type: 'mc', q: x[0], ans: x[1][0], opts: shuffle(x[1]) }));
+    const tf = shuffle(RAW_TF).map(x => ({ type: 'tf', ctx: x[0], q: x[1], ans: x[2], exp: x[3] }));
+    const sa = shuffle(RAW_SA).map(x => ({ type: 'sa', q: x[0], ans: x[1], exp: x[2] }));
+    qs = [...mc, ...tf, ...sa];
+    idx = 0; score = 0; combo = 0; maxCombo = 0; okCnt = 0; sec = 0;
+    clearInterval(timer);
+    timer = setInterval(() => { sec++; document.getElementById('tVal').innerText = fmtTime(sec); }, 1000);
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    renderQ();
+  }
+
+  function renderQ() {
+    const q = qs[idx];
+    document.getElementById('sVal').innerText = score;
+    document.getElementById('cVal').innerText = `🔥 x${combo}`;
+    document.getElementById('qVal').innerText = `${idx+1}/${qs.length}`;
+    document.getElementById('pBar').style.width = `${((idx+1)/qs.length)*100}%`;
+    document.getElementById('fbBox').className = 'fb';
+    document.getElementById('nextBtn').className = 'next-btn';
+    document.getElementById('qText').innerText = q.q;
+    const box = document.getElementById('optBox');
+    box.innerHTML = '';
+
+    if (q.type === 'mc') {
+      document.getElementById('rBadge').innerText = 'PHẦN 1: TRẮC NGHIỆM 4 LỰA CHỌN';
+      document.getElementById('ctxBox').style.display = 'none';
+      box.className = 'opts';
+      q.opts.forEach(o => {
+        const b = document.createElement('button'); b.className = 'opt-btn'; b.innerText = o;
+        b.onclick = () => checkMC(b, o, q.ans); box.appendChild(b);
+      });
+    } else if (q.type === 'tf') {
+      document.getElementById('rBadge').innerText = 'PHẦN 2: ĐÚNG HAY SAI?';
+      const ctx = document.getElementById('ctxBox'); ctx.style.display = 'block'; ctx.innerText = '📌 ' + q.ctx;
+      box.className = 'tf-grid';
+      const bT = document.createElement('button'); bT.className = 'tf-btn'; bT.innerText = '👍 ĐÚNG';
+      bT.onclick = () => checkTF(bT, true, q.ans, q.exp);
+      const bF = document.createElement('button'); bF.className = 'tf-btn'; bF.innerText = '👎 SAI';
+      bF.onclick = () => checkTF(bF, false, q.ans, q.exp);
+      box.appendChild(bT); box.appendChild(bF);
+    } else {
+      document.getElementById('rBadge').innerText = 'PHẦN 3: TRẢ LỜI NGẮN (NHẬP SỐ)';
+      const ctx = document.getElementById('ctxBox'); ctx.style.display = 'block'; ctx.innerText = '✍️ Chỉ nhập kết quả bằng số vào ô bên dưới:';
+      box.className = 'sa-box';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'sa-input'; inp.id = 'saInp'; inp.placeholder = 'Nhập số...';
+      const btn = document.createElement('button'); btn.className = 'sa-btn'; btn.id = 'saBtn'; btn.innerText = 'Kiểm tra';
+      btn.onclick = () => checkSA(q.ans, q.exp);
+      inp.addEventListener('keypress', e => { if (e.key === 'Enter') checkSA(q.ans, q.exp); });
+      box.appendChild(inp); box.appendChild(btn);
+      setTimeout(() => inp.focus(), 80);
+    }
+  }
+
+  function checkMC(btn, chosen, ans) {
+    document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; if (b.innerText === ans) b.classList.add('correct'); });
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy nhớ đáp án màu xanh nhé.`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkTF(btn, chosen, ans, exp) {
+    const btns = document.querySelectorAll('.tf-btn'); btns.forEach(b => b.disabled = true);
+    const fb = document.getElementById('fbBox');
+    if (chosen === ans) {
+      btn.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Tuyệt vời!</strong> (+${add} điểm)`; fb.className = 'fb fb-ok show';
+    } else {
+      btn.classList.add('wrong'); btns[ans ? 0 : 1].classList.add('correct'); combo = 0;
+      fb.innerHTML = `❌ <strong>Sai mất rồi!</strong>${exp ? '<br>💡 ' + exp : ''}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function checkSA(validList, exp) {
+    const inp = document.getElementById('saInp'), btn = document.getElementById('saBtn');
+    const val = inp.value.trim().replace(/\s+/g, '');
+    if (!val) { alert("Em hãy nhập kết quả số vào ô nhé!"); return; }
+    inp.disabled = true; btn.disabled = true;
+    const fb = document.getElementById('fbBox');
+    if (validList.some(v => v.toLowerCase() === val.toLowerCase())) {
+      inp.classList.add('correct'); combo++; if (combo > maxCombo) maxCombo = combo; okCnt++;
+      let add = combo >= 3 ? 20 : 10; score += add;
+      fb.innerHTML = `✅ <strong>Chính xác! Đáp án: ${validList[0]}</strong> (+${add} điểm)<br>💡 ${exp}`; fb.className = 'fb fb-ok show';
+    } else {
+      inp.classList.add('wrong'); combo = 0;
+      fb.innerHTML = `❌ <strong>Chưa đúng! Đáp án đúng là: ${validList[0]}</strong><br>💡 ${exp}`; fb.className = 'fb fb-no show';
+    }
+    updateUI();
+  }
+
+  function updateUI() { document.getElementById('sVal').innerText = score; document.getElementById('cVal').innerText = `🔥 x${combo}`; document.getElementById('nextBtn').classList.add('show'); }
+  function nextQ() { idx++; if (idx < qs.length) renderQ(); else finishGame(); }
+
+  async function finishGame() {
+    clearInterval(timer);
+    const timeStr = fmtTime(sec);
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('resScreen').classList.add('active');
+    document.getElementById('pSum').innerText = `${sName} - Lớp ${sClass}`;
+    document.getElementById('fScore').innerText = score;
+    document.getElementById('fCorrect').innerText = `${okCnt}/${qs.length}`;
+    document.getElementById('fTime').innerText = timeStr;
+    let r = okCnt / qs.length;
+    let rank = r >= 0.9 ? "Nhà Hóa Học Xuất Sắc 👑" : r >= 0.75 ? "Chuyên Gia Phản Ứng 🚀" : r >= 0.5 ? "Kỹ Thuật Viên Phòng Lab ⚡" : "Tập Sự Hóa Học 🌱";
+    document.getElementById('fRank').innerText = rank;
+    document.getElementById('saveSt').innerText = "⏳ Đang lưu điểm lên Bảng vàng...";
+    try {
+      const p = new URLSearchParams({ action: "saveScore", subject: SUBJECT_CODE, name: sName, className: sClass, score: score, correct: `${okCnt}/${qs.length}`, maxCombo: maxCombo, time: timeStr, rank: rank });
+      const res = await fetch(`${SCRIPT_URL}?${p.toString()}`);
+      document.getElementById('saveSt').innerText = "✅ Đã ghi nhận điểm thành công!";
+      renderLb(await res.json(), 'resLb');
+    } catch (e) { document.getElementById('saveSt').innerText = "⚠️ Không thể lưu điểm (kiểm tra mạng)."; }
+  }
+
+  function renderLb(list, id) {
+    const el = document.getElementById(id);
+    if (!list || !list.length) { el.innerHTML = "<p style='text-align:center;padding:8px;color:#6b7280;'>Chưa có lượt thi nào hôm nay.</p>"; return; }
+    let h = `<table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Đúng</th></tr></thead><tbody>`;
+    list.forEach((it, i) => {
+      let m = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+      h += `<tr><td><b>${m}</b></td><td>${it.name}</td><td>${it.className}</td><td style="color:#ea580c;font-weight:700;">${it.score}</td><td>${it.correct}</td></tr>`;
+    });
+    el.innerHTML = h + `</tbody></table>`;
+  }
+
+  async function viewTop() {
+    const box = document.getElementById('homeLb'); box.style.display = 'block';
+    box.innerHTML = `<div class="lb-title">🏆 TOP 10 HÓA HỌC 8 HÔM NAY</div><div id="hLbC" style="text-align:center;font-size:0.8rem;">⏳ Đang tải...</div>`;
+    try { const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard&subject=${SUBJECT_CODE}`); renderLb(await res.json(), 'hLbC'); }
+    catch (e) { document.getElementById('hLbC').innerText = "⚠️ Lỗi tải bảng xếp hạng."; }
+  }
+  function goHome() { document.getElementById('resScreen').classList.remove('active'); document.getElementById('homeScreen').classList.add('active'); }
+</script>
+</body>
+</html>
